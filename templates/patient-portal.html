@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0;padding:20px;background:#050b14;color:#e8f0f7;font-family:Arial,sans-serif}main{max-width:640px;margin:auto}a{color:#38c6f4}.m{padding:10px 14px;margin:8px 0;border-radius:12px;background:#122033;white-space:pre-wrap;overflow-wrap:anywhere}.me{background:#0b5c7d;margin-left:15%}textarea{box-sizing:border-box;width:100%;padding:10px}button{margin-top:8px;padding:10px 22px}</style>
+<title>ELORA MEDAI | Patient Portal</title>
+</head>
+<body><main>
+<h1>Welcome, {{ patient.first_name }}</h1>
+<p>Patient ID: {{ patient.patient_id }} · <a href="{{ url_for('patient_logout') }}">Sign out</a></p>
+<p>Messages are not monitored for emergencies. In an emergency, contact local emergency services.</p>
+{% for m in messages %}<div class="m {{ 'me' if m.sender_type == 'patient' }}">{{ m.message }}</div>{% else %}<p>No messages yet.</p>{% endfor %}
+<form method="post"><textarea name="message" rows="3" maxlength="2000" required></textarea><button>Send</button></form>
+</main></body></html>

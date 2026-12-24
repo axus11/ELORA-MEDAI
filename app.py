@@ -1,5 +1,6 @@
 from flask import (
     Flask,
+    abort,
     render_template,
     request,
     redirect,
@@ -9,8 +10,9 @@ from flask import (
     jsonify
 )
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import or_
+from sqlalchemy import or_, text
 
+from flask import request, jsonify
 from werkzeug.security import (
     generate_password_hash,
     check_password_hash
@@ -19,6 +21,8 @@ from werkzeug.security import (
 from datetime import datetime
 
 import os
+import secrets
+from markupsafe import escape
 from dotenv import load_dotenv
 import uuid
 import re
@@ -35,10 +39,20 @@ load_dotenv()
 
 app = Flask(__name__)
 
-app.secret_key = os.environ.get(
-    "ELORA_SECRET_KEY",
-    "dev-only-secret-change-me"
-)
+def _load_secret_key():
+    key = os.environ.get('ELORA_SECRET_KEY')
+    if key:
+        return key
+    path = os.path.join(os.path.abspath(os.path.dirname(__file__)), '.secret_key')
+    if not os.path.exists(path):
+        with open(path, 'w') as handle:
+            handle.write(secrets.token_hex(32))
+    with open(path) as handle:
+        return handle.read().strip()
+
+
+app.secret_key = _load_secret_key()
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 
 BASE_DIR = os.path.abspath(
     os.path.dirname(__file__)
@@ -167,6 +181,21 @@ class ChatMessage(db.Model):
         "ChatConversation",
         back_populates="messages"
     )
+   
+class ClinicItem(db.Model):
+    __tablename__ = "clinic_items"
+
+    id = db.Column(db.Integer, primary_key=True)
+    clinic_name = db.Column(db.String(200), nullable=False)
+    category = db.Column(db.String(50), nullable=False)
+    service_en = db.Column(db.String(250), nullable=False)
+    service_am = db.Column(db.String(250), nullable=False)
+    price_etb = db.Column(db.Integer, nullable=True)
+    policy_note = db.Column(db.Text, nullable=True)
+    source_url = db.Column(db.String(500), nullable=False)
+    verified_date = db.Column(db.String(20), nullable=False)
+
+
 # =========================================================
 # DOCTOR SETTINGS MODEL
 # =========================================================
@@ -314,7 +343,6 @@ class DoctorSettings(db.Model):
 # DATABASE MODELS
 # =========================================================
 
-
 class Doctor(db.Model):
 
     __tablename__ = "doctor"
@@ -342,7 +370,19 @@ class Doctor(db.Model):
 
     role = db.Column(
         db.String(50),
-        default="doctor"
+        default="doctor",
+        nullable=False
+    )
+
+    account_status = db.Column(
+        db.String(20),
+        default="active",
+        nullable=False
+    )
+
+    last_login = db.Column(
+        db.DateTime,
+        nullable=True
     )
 
     created_at = db.Column(
@@ -363,6 +403,43 @@ class Doctor(db.Model):
         cascade="all, delete-orphan"
     )
 
+# =========================================================
+# OWNER / ADMIN MODEL
+# =========================================================
+
+class Owner(db.Model):
+
+    __tablename__ = "owner"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    name = db.Column(
+        db.String(100),
+        nullable=False
+    )
+
+    email = db.Column(
+        db.String(120),
+        unique=True,
+        nullable=False
+    )
+
+    password_hash = db.Column(
+        db.String(255),
+        nullable=False
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+# =========================================================
+# PATIENT MODEL
+# =========================================================
 
 class Patient(db.Model):
 
@@ -405,6 +482,8 @@ class Patient(db.Model):
     phone = db.Column(
         db.String(50)
     )
+
+    doctor_id = db.Column(db.Integer, db.ForeignKey('doctor.id'), index=True)
     password_hash = db.Column(
         db.String(255),
         nullable=True
@@ -414,7 +493,7 @@ class Patient(db.Model):
         db.Boolean,
         default=True
     )
-    
+
     created_at = db.Column(
         db.DateTime,
         default=datetime.utcnow
@@ -434,21 +513,9 @@ class Patient(db.Model):
             f"{self.first_name} "
             f"{self.last_name}"
         )
-
-patient_password_hash = db.Column(
-    db.String(255),
-    nullable=True
-)
-
-patient_account_active = db.Column(
-    db.Boolean,
-    default=False,
-    nullable=False
-)
-patient_last_login = db.Column(
-    db.DateTime,
-    nullable=True
-)
+# =========================================================
+# CLINICAL CASE MODEL
+# =========================================================
 
 class ClinicalCase(db.Model):
 
@@ -460,7 +527,7 @@ class ClinicalCase(db.Model):
     )
 
     case_id = db.Column(
-        db.String(30),
+        db.String(50),
         unique=True,
         nullable=False
     )
@@ -557,8 +624,54 @@ class ClinicalCase(db.Model):
         lazy=True,
         cascade="all, delete-orphan"
     )
+    # =========================================================
+# OWNER — AUDIT LOG
+# =========================================================
 
+class AuditLog(db.Model):
 
+    __tablename__ = "audit_logs"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    actor_type = db.Column(
+        db.String(30),
+        nullable=False
+    )
+
+    actor_id = db.Column(
+        db.Integer,
+        nullable=True
+    )
+
+    action = db.Column(
+        db.String(100),
+        nullable=False
+    )
+
+    description = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    target_type = db.Column(
+        db.String(50),
+        nullable=True
+    )
+
+    target_id = db.Column(
+        db.Integer,
+        nullable=True
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
 # =========================================================
 # EVIDENCE MODEL
 # =========================================================
@@ -669,6 +782,7 @@ class Evidence(db.Model):
     )
 
 
+
 # =========================================================
 # DATABASE INITIALIZATION
 # =========================================================
@@ -676,11 +790,301 @@ class Evidence(db.Model):
 with app.app_context():
 
     db.create_all()
+
+    # -------------------------------------------------
+    # LOAD PUBLIC CLINIC DATASET
+    # -------------------------------------------------
+
+    dataset_path = os.path.join(BASE_DIR, "clinic_services.json")
+
+    if os.path.exists(dataset_path):
+        try:
+            if not ClinicItem.query.first():
+
+                with open(dataset_path, "r", encoding="utf-8") as file:
+                    records = json.load(file)
+
+                for record in records:
+                    db.session.add(ClinicItem(
+                        clinic_name=record["clinic_name"],
+                        category=record["category"],
+                        service_en=record["service_en"],
+                        service_am=record["service_am"],
+                        price_etb=record.get("price_etb"),
+                        policy_note=record.get("policy_note"),
+                        source_url=record["source_url"],
+                        verified_date=record["verified_date"]
+                    ))
+
+                db.session.commit()
+                print(f"ELORA CLINIC DATA: {len(records)} RECORDS LOADED")
+
+            else:
+                print("ELORA CLINIC DATA: ALREADY LOADED")
+
+        except Exception:
+            db.session.rollback()
+            app.logger.exception("Clinic dataset loading failed")
+
+    else:
+        print("ELORA CLINIC DATA: JSON FILE NOT FOUND")
+
+    # -------------------------------------------------
+    # CREATE INITIAL OWNER
+    # -------------------------------------------------
+
+    owner_email = os.getenv("ELORA_OWNER_EMAIL")
+    owner_password = os.getenv("ELORA_OWNER_PASSWORD")
+
+    if owner_email and owner_password:
+
+        existing_owner = Owner.query.filter_by(
+            email=owner_email.lower()
+        ).first()
+
+        if not existing_owner:
+            new_owner = Owner(
+                name="ELORA Owner",
+                email=owner_email.lower(),
+                password_hash=generate_password_hash(owner_password)
+            )
+
+            db.session.add(new_owner)
+            db.session.commit()
+
+            print("ELORA OWNER: INITIAL ACCOUNT CREATED")
+
+    # -------------------------------------------------
+    # SAFE SQLITE COLUMN MIGRATION
+    # -------------------------------------------------
+
+    try:
+        columns = db.session.execute(
+            text("PRAGMA table_info(doctor)")
+        ).fetchall()
+
+        column_names = {column[1] for column in columns}
+
+        if "account_status" not in column_names:
+            db.session.execute(text(
+                "ALTER TABLE doctor ADD COLUMN account_status VARCHAR(20) DEFAULT 'active'"
+            ))
+
+        if "last_login" not in column_names:
+            db.session.execute(text(
+                "ALTER TABLE doctor ADD COLUMN last_login DATETIME"
+            ))
+
+        db.session.execute(text("""
+            UPDATE doctor
+            SET account_status = 'active'
+            WHERE account_status IS NULL
+        """))
+
+        patient_columns = {
+            c[1] for c in db.session.execute(
+                text("PRAGMA table_info(patient)")
+            )
+        }
+
+        if "doctor_id" not in patient_columns:
+            db.session.execute(text(
+                "ALTER TABLE patient ADD COLUMN doctor_id INTEGER"
+            ))
+
+            for table in ("clinical_case", "chat_conversations"):
+                db.session.execute(text(
+                    f"""
+                    UPDATE patient
+                    SET doctor_id = (
+                        SELECT doctor_id FROM {table} t
+                        WHERE t.patient_id = patient.id
+                        ORDER BY t.id LIMIT 1
+                    )
+                    WHERE doctor_id IS NULL
+                    """
+                ))
+
+            db.session.execute(text("""
+                UPDATE patient
+                SET doctor_id = (SELECT MIN(id) FROM doctor)
+                WHERE doctor_id IS NULL
+                AND (SELECT COUNT(*) FROM doctor) = 1
+            """))
+
+        db.session.commit()
+        print("ELORA DATABASE MIGRATION: OK")
+
+    except Exception as error:
+        db.session.rollback()
+        print("ELORA DATABASE MIGRATION ERROR:", error)
+
+
 # =========================================================
 # PHASE 2 — PATIENT CHAT API
 # =========================================================
 
 
+
+
+# =========================================================
+# ELORA MEDAI - PUBLIC CLINIC ASSISTANT API
+# =========================================================
+
+@app.route("/ask", methods=["POST"])
+def public_clinic_assistant():
+
+    data = request.get_json(silent=True) or {}
+    question = str(data.get("question", "")).strip()
+
+    if not question:
+        return jsonify({
+            "answer": "Please enter a question. / እባክዎ ጥያቄ ያስገቡ።",
+            "handoff": False
+        }), 400
+
+    q = question.lower()
+
+    # -------------------------------------------------
+    # MEDICAL ADVICE SAFETY
+    # -------------------------------------------------
+
+    medical_terms = [
+        "diagnose", "diagnosis", "symptom", "symptoms",
+        "treatment", "medicine", "medication",
+        "prescription", "what disease", "what illness",
+        "ህክምና", "መድሃኒት", "በሽታ", "ምርመራ ውጤት",
+        "ምን በሽታ", "ምን አይነት በሽታ"
+    ]
+
+    if any(term in q for term in medical_terms):
+        return jsonify({
+            "answer": (
+                "I can provide public clinic service information, "
+                "but I cannot diagnose conditions or recommend treatment. "
+                "Please speak with a qualified healthcare professional.\n\n"
+                "ስለ ክሊኒኩ አገልግሎቶች መረጃ መስጠት እችላለሁ፣ "
+                "ነገር ግን በሽታ መመርመር ወይም ህክምና መምከር አልችልም። "
+                "እባክዎ ብቃት ያለው የጤና ባለሙያ ያነጋግሩ።"
+            ),
+            "handoff": True
+        })
+
+    # -------------------------------------------------
+    # SERVICE KEYWORD MATCHING
+    # -------------------------------------------------
+
+    service_keywords = {
+        "MRI": ["mri", "magnetic resonance", "ኤምአርአይ", "ማግኔቲክ"],
+        "CT Scan": ["ct scan", "ct", "computed tomography", "ሲቲ", "ሲቲ ስካን"],
+        "Digital X-ray": ["x-ray", "xray", "x ray", "ኤክስሬይ"],
+        "Ultrasound": ["ultrasound", "sonography", "አልትራሳውንድ"],
+        "Doppler ultrasound": ["doppler", "ዶፕለር"],
+        "Bone density scan (DEXA)": ["dexa", "bone density", "የአጥንት ጥንካሬ"]
+    }
+
+    items = ClinicItem.query.all()
+
+    for item in items:
+
+        if item.category.lower() != "service":
+            continue
+
+        keywords = service_keywords.get(item.service_en, [])
+
+        if any(
+            re.search(r"\b" + re.escape(keyword) + r"\b", q)
+            if keyword.isascii() else keyword in q
+            for keyword in keywords
+        ):
+
+            if item.price_etb is not None:
+                answer = (
+                    f"{item.service_en}\n"
+                    f"{item.service_am}\n"
+                    f"Listed price: {item.price_etb:,} ETB.\n"
+                    "Important: This price comes from the team's collection "
+                    "brief and has not been independently confirmed by the clinic. "
+                    "Please confirm with reception before relying on it."
+                )
+            else:
+                answer = (
+                    f"{item.service_en}\n"
+                    f"{item.service_am}\n"
+                    "A confirmed price is not available in our current dataset. "
+                    "Please contact the clinic to confirm the price."
+                )
+
+            return jsonify({
+                "answer": answer,
+                "handoff": True,
+                "source": item.source_url
+            })
+
+    # -------------------------------------------------
+    # POLICY INFORMATION
+    # -------------------------------------------------
+
+    policy_keywords = {
+        "opening hours": ["opening hours", "working hours", "open", "hours", "የስራ ሰዓት"],
+        "referral": ["referral", "doctor referral", "የዶክተር ማዘዣ"],
+        "contrast": ["contrast", "contrast material"],
+        "report": ["report", "results", "result", "ውጤት"],
+        "appointment": ["appointment", "booking", "book", "ቀጠሮ"],
+        "preparation": ["preparation", "prepare", "before scan", "ዝግጅት"],
+        "insurance": ["insurance", "ባለመድን", "ኢንሹራንስ"]
+    }
+
+    for item in items:
+
+        if item.category.lower() != "policy":
+            continue
+
+        name = item.service_en.lower()
+
+        matched = any(
+            keyword in q
+            for group, keywords in policy_keywords.items()
+            if group in name
+            for keyword in keywords
+        )
+
+        if matched:
+            return jsonify({
+                "answer": (
+                    f"{item.service_en}\n"
+                    f"{item.service_am}\n"
+                    "This information has not yet been independently "
+                    "confirmed by the clinic. Please contact reception "
+                    "for confirmation.\n\n"
+                    f"Dataset note: {item.policy_note or 'No confirmed details available.'}"
+                ),
+                "handoff": True,
+                "source": item.source_url
+            })
+
+    # -------------------------------------------------
+    # UNKNOWN QUESTIONS
+    # -------------------------------------------------
+
+    return jsonify({
+        "answer": (
+            "I couldn't find a verified answer in the clinic information "
+            "currently available. Please contact the clinic reception "
+            "for assistance.\n\n"
+            "በአሁኑ የክሊኒኩ መረጃ ውስጥ የተረጋገጠ መልስ "
+            "ማግኘት አልቻልኩም። እባክዎ ለእርዳታ የክሊኒኩን "
+            "መቀበያ ያነጋግሩ።"
+        ),
+        "handoff": True
+    })
+# =========================================================
+# ELORA MEDAI - PUBLIC HOMEPAGE
+# =========================================================
+
+@app.route("/")
+def public_home():
+    return render_template("public-assistant.html")
 # =========================================================
 # CHAT SERIALIZER
 # =========================================================
@@ -1011,78 +1415,6 @@ def send_chat_message(conversation_id):
 # MARK MESSAGES AS READ
 # =========================================================
 
-@app.route(
-    "/api/chat/<int:conversation_id>/read",
-    methods=["POST"]
-)
-def mark_chat_messages_read(conversation_id):
-
-    if not doctor_logged_in():
-
-        return jsonify({
-            "success": False,
-            "error": "Authentication required."
-        }), 401
-
-    doctor_id = session["doctor_id"]
-
-    # -----------------------------------------------------
-    # VERIFY CONVERSATION
-    # -----------------------------------------------------
-
-    conversation = ChatConversation.query.filter_by(
-        id=conversation_id,
-        doctor_id=doctor_id
-    ).first()
-
-    if not conversation:
-
-        return jsonify({
-            "success": False,
-            "error": "Conversation not found."
-        }), 404
-
-    # -----------------------------------------------------
-    # MARK PATIENT MESSAGES AS READ
-    # -----------------------------------------------------
-
-    unread_messages = ChatMessage.query.filter_by(
-        conversation_id=conversation.id,
-        sender_type="patient",
-        is_read=False
-    ).all()
-
-    for message in unread_messages:
-
-        message.is_read = True
-
-    try:
-
-        db.session.commit()
-
-        return jsonify({
-
-            "success": True,
-
-            "marked_read":
-                len(unread_messages)
-
-        })
-
-    except Exception as error:
-
-        db.session.rollback()
-
-        print(
-            "MARK CHAT READ ERROR:",
-            error
-        )
-
-        return jsonify({
-            "success": False,
-            "error":
-                "Unable to update message status."
-        }), 500
 
 
 # =========================================================
@@ -1251,7 +1583,24 @@ def doctor_context():
         "doctor_initials": get_doctor_initials()
 
     }
+# =========================================================
+# OWNER AUTHENTICATION
+# =========================================================
 
+def owner_logged_in():
+
+    return "owner_id" in session
+
+
+def get_current_owner():
+
+    if not owner_logged_in():
+
+        return None
+
+    return Owner.query.get(
+        session["owner_id"]
+    )
 
 # =========================================================
 # SAFE NUMBER PARSER
@@ -4218,7 +4567,6 @@ def register():
 # LOGIN
 # =========================================================
 
-
 @app.route(
     "/",
     methods=["GET", "POST"]
@@ -4263,6 +4611,7 @@ def login():
 
         if (
             doctor
+            and doctor.account_status != "suspended"
             and check_password_hash(
                 doctor.password_hash,
                 password
@@ -4285,20 +4634,264 @@ def login():
                 doctor.role
             )
 
+            doctor.last_login = datetime.utcnow()
+
+            try:
+
+                db.session.commit()
+
+            except Exception as error:
+
+                db.session.rollback()
+
+                print(
+                    "LAST LOGIN UPDATE ERROR:",
+                    error
+                )
+
             return redirect(
                 url_for("dashboard")
             )
 
-        error = (
-            "Invalid email or password."
-        )
+        if (
+            doctor
+            and doctor.account_status == "suspended"
+        ):
+
+            error = (
+                "Your ELORA MEDAI account has been "
+                "suspended. Please contact the "
+                "system administrator."
+            )
+
+        else:
+
+            error = (
+                "Invalid email or password."
+            )
 
     return render_template(
         "login.html",
         error=error
     )
+    # =========================================================
+# OWNER LOGIN
+# =========================================================
+
+@app.route(
+    "/owner/login",
+    methods=["GET", "POST"]
+)
+def owner_login():
+
+    if owner_logged_in():
+
+        return redirect(
+            url_for("owner_dashboard")
+        )
+
+    error = None
+
+    if request.method == "POST":
+
+        email = request.form.get(
+            "email",
+            ""
+        ).strip().lower()
+
+        password = request.form.get(
+            "password",
+            ""
+        )
+
+        if not email or not password:
+
+            error = (
+                "Please enter your email "
+                "and password."
+            )
+
+            return render_template(
+                "owner-login.html",
+                error=error
+            )
+
+        owner = Owner.query.filter_by(
+            email=email
+        ).first()
+
+        if (
+            owner
+            and check_password_hash(
+                owner.password_hash,
+                password
+            )
+        ):
+
+            session.clear()
+
+            session["owner_id"] = owner.id
+
+            session["owner_name"] = (
+                owner.name
+            )
+
+            session["owner_email"] = (
+                owner.email
+            )
+
+            session["owner_role"] = "owner"
+
+            return redirect(
+                url_for("owner_dashboard")
+            )
+
+        error = (
+            "Invalid owner email or password."
+        )
+
+    return render_template(
+        "owner-login.html",
+        error=error
+    )
+  # =========================================================
+# OWNER — DOCTOR DETAILS
+# =========================================================
+
+@app.route("/owner/doctor/<int:doctor_id>")
+def owner_doctor_details(doctor_id):
+
+    if not owner_logged_in():
+        return redirect(
+            url_for("owner_login")
+        )
+
+    doctor = Doctor.query.get_or_404(
+        doctor_id
+    )
+
+    case_count = ClinicalCase.query.filter_by(
+        doctor_id=doctor.id
+    ).count()
+
+    return render_template(
+        "owner-doctor-details.html",
+        owner=get_current_owner(),
+        doctor=doctor,
+        case_count=case_count
+    )# =========================================================
+# AUDIT LOG HELPER
+# =========================================================
+
+def create_audit_log(
+    actor_type,
+    actor_id,
+    action,
+    description=None,
+    target_type=None,
+    target_id=None
+):
+
+    log = AuditLog(
+        actor_type=actor_type,
+        actor_id=actor_id,
+        action=action,
+        description=description,
+        target_type=target_type,
+        target_id=target_id
+    )
+
+    db.session.add(log)
+    # =========================================================
+# OWNER DASHBOARD
+# =========================================================
+@app.route("/owner")
+def owner_dashboard():
+
+    if not owner_logged_in():
+        return redirect(url_for("owner_login"))
+
+    owner = get_current_owner()
+
+    doctors = Doctor.query.order_by(
+        Doctor.created_at.desc()
+    ).all()
+
+    total_doctors = Doctor.query.count()
+
+    active_doctors = Doctor.query.filter_by(
+        account_status="active"
+    ).count()
+
+    suspended_doctors = Doctor.query.filter_by(
+        account_status="suspended"
+    ).count()
+
+    return render_template(
+        "owner-dashboard.html",
+        owner=owner,
+        doctors=doctors,
+        total_doctors=total_doctors,
+        active_doctors=active_doctors,
+        suspended_doctors=suspended_doctors
+    )
 
 
+# =========================================================
+# OWNER — TOGGLE DOCTOR STATUS
+# =========================================================
+
+@app.route(
+    "/owner/doctor/<int:doctor_id>/toggle-status",
+    methods=["POST"]
+)
+def owner_toggle_doctor_status(doctor_id):
+
+    if not owner_logged_in():
+        return redirect(url_for("owner_login"))
+
+    doctor = Doctor.query.get_or_404(doctor_id)
+
+    if doctor.account_status == "active":
+        doctor.account_status = "suspended"
+    else:
+        doctor.account_status = "active"
+
+    db.session.commit()
+
+    return redirect(
+        url_for("owner_dashboard")
+    )
+    # =========================================================
+# OWNER LOGOUT
+# =========================================================
+
+@app.route("/owner/logout")
+def owner_logout():
+
+    session.pop(
+        "owner_id",
+        None
+    )
+
+    session.pop(
+        "owner_name",
+        None
+    )
+
+    session.pop(
+        "owner_email",
+        None
+    )
+
+    session.pop(
+        "owner_role",
+        None
+    )
+
+    return redirect(
+        url_for("owner_login")
+    )
 # =========================================================
 # DASHBOARD
 # =========================================================
@@ -4315,7 +4908,7 @@ def dashboard():
 
     doctor_id = session["doctor_id"]
 
-    patient_count = Patient.query.count()
+    patient_count = Patient.query.filter_by(doctor_id=session['doctor_id']).count()
 
     case_count = ClinicalCase.query.filter_by(
         doctor_id=doctor_id
@@ -4383,7 +4976,7 @@ def patients():
             url_for("login")
         )
 
-    patients_list = Patient.query.order_by(
+    patients_list = Patient.query.filter_by(doctor_id=session['doctor_id']).order_by(
         Patient.created_at.desc()
     ).all()
 
@@ -4483,7 +5076,13 @@ def add_patient():
         + uuid.uuid4().hex[:8].upper()
     )
 
+    email = email.lower()
+    if email and Patient.query.filter(db.func.lower(Patient.email) == email).first():
+        flash('A patient with this email already exists.', 'error')
+        return redirect(url_for('patients'))
+
     patient = Patient(
+        doctor_id=session['doctor_id'],
 
         patient_id=patient_id,
 
@@ -4819,7 +5418,7 @@ def activate_patient_account(patient_id):
                     </span>
 
                     <div class="value">
-                        {patient.full_name}
+                        {escape(patient.full_name)}
                     </div>
 
                 </div>
@@ -4831,7 +5430,7 @@ def activate_patient_account(patient_id):
                     </span>
 
                     <div class="value">
-                        {patient.patient_id}
+                        {escape(patient.patient_id)}
                     </div>
 
                 </div>
@@ -4843,7 +5442,7 @@ def activate_patient_account(patient_id):
                     </span>
 
                     <div class="value">
-                        {patient.email}
+                        {escape(patient.email)}
                     </div>
 
                 </div>
@@ -4990,7 +5589,7 @@ def clinical_cases():
             url_for("login")
         )
 
-    patients_list = Patient.query.order_by(
+    patients_list = Patient.query.filter_by(doctor_id=session['doctor_id']).order_by(
         Patient.first_name.asc()
     ).all()
 
@@ -5068,10 +5667,9 @@ def create_case():
             patient_id=patient_id_value
         ).first()
 
-    if not patient:
+    if not patient or patient.doctor_id != session['doctor_id']:
 
-        flash(
-            "Selected patient does not exist.",
+        flash("Selected patient does not exist.",
             "error"
         )
 
@@ -6069,8 +6667,8 @@ def patient_login():
 
         patient = Patient.query.filter(
             or_(
-                Patient.patient_id == login_id,
-                Patient.email == login_id.lower()
+                Patient.patient_id == login_id.upper(),
+                db.func.lower(Patient.email) == login_id.lower()
             )
         ).first()
 
@@ -6135,21 +6733,6 @@ def patient_login():
             patient.patient_id
         )
 
-        patient.patient_last_login = datetime.utcnow()
-
-        try:
-
-            db.session.commit()
-
-        except Exception as error:
-
-            db.session.rollback()
-
-            print(
-                "PATIENT LOGIN UPDATE ERROR:",
-                error
-            )
-
         return redirect(
             url_for("patient_portal")
         )
@@ -6161,141 +6744,6 @@ def patient_login():
 # =========================================================
 # CREATE FIRST DOCTOR
 # =========================================================
-@app.route("/create-doctor")
-def create_doctor():
-
-    email = "doctor@elora.med"
-    password = "ELORA2026!"
-
-    existing_doctor = Doctor.query.filter_by(
-        email=email
-    ).first()
-
-    try:
-
-        # -------------------------------------------------
-        # RESET EXISTING DOCTOR
-        # -------------------------------------------------
-
-        if existing_doctor:
-
-            existing_doctor.name = "ELORA Doctor"
-
-            existing_doctor.password_hash = (
-                generate_password_hash(password)
-            )
-
-            existing_doctor.role = "doctor"
-
-            db.session.commit()
-
-            return """
-            <!DOCTYPE html>
-
-            <html>
-
-            <head>
-
-                <title>ELORA MEDAI</title>
-
-            </head>
-
-            <body>
-
-                <h2>
-                    Doctor account password reset successfully.
-                </h2>
-
-                <p>
-                    Email: doctor@elora.med
-                </p>
-
-                <p>
-                    Password: ELORA2026!
-                </p>
-
-                <p>
-                    <a href="/login">
-                        Go to Login
-                    </a>
-                </p>
-
-            </body>
-
-            </html>
-            """
-
-        # -------------------------------------------------
-        # CREATE NEW DOCTOR
-        # -------------------------------------------------
-
-        doctor = Doctor(
-
-            name="ELORA Doctor",
-
-            email=email,
-
-            password_hash=
-                generate_password_hash(password),
-
-            role="doctor"
-
-        )
-
-        db.session.add(doctor)
-
-        db.session.commit()
-
-        return """
-        <!DOCTYPE html>
-
-        <html>
-
-        <head>
-
-            <title>ELORA MEDAI</title>
-
-        </head>
-
-        <body>
-
-            <h2>
-                Doctor account created successfully.
-            </h2>
-
-            <p>
-                Email: doctor@elora.med
-            </p>
-
-            <p>
-                Password: ELORA2026!
-            </p>
-
-            <p>
-                <a href="/login">
-                    Go to Login
-                </a>
-            </p>
-
-        </body>
-
-        </html>
-        """
-
-    except Exception as error:
-
-        db.session.rollback()
-
-        print(
-            "CREATE/RESET DOCTOR ERROR:",
-            error
-        )
-
-        return """
-        <h2>
-            Unable to create or reset doctor account.
-        </h2>
-        """, 500
 # =========================================================
 # SETTINGS PAGE
 # =========================================================
@@ -6707,6 +7155,65 @@ def mark_patient_chat_read(patient_id):
 # =========================================================
 # DOCTOR LOGOUT
 # =========================================================
+
+@app.before_request
+def security_guard():
+    # Block cross-site form posts and API calls (CSRF)
+    if request.method not in ('GET', 'HEAD', 'OPTIONS'):
+        source = request.headers.get('Origin') or request.headers.get('Referer')
+        if source and urllib.parse.urlparse(source).netloc != request.host:
+            abort(403)
+
+    # A suspended or deleted doctor loses access immediately
+    doctor_id = session.get('doctor_id')
+    if doctor_id:
+        doctor = db.session.get(Doctor, doctor_id)
+        if not doctor or doctor.account_status == 'suspended':
+            session.clear()
+            return None
+        # Doctors may only reach their own patients
+        patient_id = (request.view_args or {}).get('patient_id')
+        if patient_id is not None:
+            patient = db.session.get(Patient, patient_id)
+            if patient and patient.doctor_id != doctor_id:
+                abort(404)
+
+
+@app.route('/portal', methods=['GET', 'POST'])
+def patient_portal():
+    patient = get_current_patient()
+    if not patient or not patient.patient_account_active:
+        session.pop('patient_id', None)
+        return redirect(url_for('patient_login'))
+
+    conversation = None
+    if patient.doctor_id:
+        conversation = ChatConversation.query.filter_by(
+            doctor_id=patient.doctor_id, patient_id=patient.id).first()
+
+    if request.method == 'POST':
+        body = request.form.get('message', '').strip()[:2000]
+        if body and patient.doctor_id:
+            if not conversation:
+                conversation = ChatConversation(doctor_id=patient.doctor_id, patient_id=patient.id)
+                db.session.add(conversation)
+                db.session.flush()
+            db.session.add(ChatMessage(conversation_id=conversation.id, sender_type='patient',
+                                       sender_id=patient.id, message=body))
+            conversation.updated_at = datetime.utcnow()
+            db.session.commit()
+        return redirect(url_for('patient_portal'))
+
+    return render_template('patient-portal.html', patient=patient,
+                           messages=conversation.messages if conversation else [])
+
+
+@app.route('/portal/logout')
+def patient_logout():
+    session.clear()
+    return redirect(url_for('patient_login'))
+
+
 
 @app.route("/logout")
 def logout():
@@ -7311,56 +7818,6 @@ def update_profile():
 # =========================================================
 
 @app.route(
-    "/api/settings/password",
-    methods=["POST"]
-)
-def change_password():
-
-    if not doctor_logged_in():
-
-        return jsonify({
-            "success": False,
-            "error": "Authentication required."
-        }), 401
-
-    doctor = get_current_doctor()
-
-    if not doctor:
-
-        return jsonify({
-            "success": False,
-            "error": "Doctor account not found."
-        }), 404
-
-    data = request.get_json(
-        silent=True
-    ) or {}
-
-    current_password = str(
-        data.get(
-            "current_password",
-            ""
-        )
-    )
-
-    new_password = str(
-        data.get(
-            "new_password",
-            ""
-        )
-    )
-
-    confirm_password = str(
-        data.get(
-            "confirm_password",
-            ""
-        )
-    )
-# =========================================================
-# PATIENT CHAT PAGE
-# =========================================================
-
-@app.route(
     "/patient/<int:patient_id>/chat"
 )
 def patient_chat(patient_id):
@@ -7471,6 +7928,58 @@ def enable_patient_portal(patient_id):
             patient_id=patient.id
         )
     )
+
+
+@app.route(
+    "/api/settings/password",
+    methods=["POST"]
+)
+def change_password():
+
+    if not doctor_logged_in():
+
+        return jsonify({
+            "success": False,
+            "error": "Authentication required."
+        }), 401
+
+    doctor = get_current_doctor()
+
+    if not doctor:
+
+        return jsonify({
+            "success": False,
+            "error": "Doctor account not found."
+        }), 404
+
+    data = request.get_json(
+        silent=True
+    ) or {}
+
+    current_password = str(
+        data.get(
+            "current_password",
+            ""
+        )
+    )
+
+    new_password = str(
+        data.get(
+            "new_password",
+            ""
+        )
+    )
+
+    confirm_password = str(
+        data.get(
+            "confirm_password",
+            ""
+        )
+    )
+# =========================================================
+# PATIENT CHAT PAGE
+# =========================================================
+
     # =====================================================
     # VALIDATION
     # =====================================================
@@ -7505,13 +8014,13 @@ def enable_patient_portal(patient_id):
         }), 400
 
 
-    if len(new_password) < 6:
+    if len(new_password) < 8:
 
         return jsonify({
             "success": False,
             "error":
                 "New password must contain "
-                "at least 6 characters."
+                "at least 8 characters."
         }), 400
 
 
@@ -7644,7 +8153,7 @@ def page_not_found(error):
 
     </body>
     </html>
-    """
+    """, 404
 
 
 # =========================================================
@@ -7671,7 +8180,7 @@ def internal_server_error(error):
 if __name__ == "__main__":
 
     app.run(
-        debug=True,
+        debug=os.getenv('FLASK_DEBUG') == '1',
         host="127.0.0.1",
         port=5000
     )

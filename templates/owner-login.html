@@ -1,0 +1,1545 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>ELORA MEDAI — Owner Access</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <style>
+
+        /* =========================================================
+           ELORA MEDAI
+           NEURAL // 01
+           OWNER ACCESS
+           PREMIUM CYBER CLINICAL INTERFACE
+        ========================================================= */
+
+        :root {
+
+            --bg: #020307;
+            --bg2: #050811;
+
+            --surface: rgba(8, 13, 22, 0.76);
+            --surface2: rgba(12, 19, 30, 0.9);
+
+            --cyan: #00eaff;
+            --blue: #246bff;
+            --green: #00ff9d;
+            --red: #ff3b63;
+
+            --white: #f3fbff;
+            --text: #b9c8d5;
+            --muted: #607080;
+            --dim: #344150;
+
+            --line: rgba(255,255,255,.07);
+            --cyan-line: rgba(0,234,255,.16);
+        }
+
+
+        /* =========================================================
+           RESET
+        ========================================================= */
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+
+        html {
+            min-height: 100%;
+        }
+
+
+        body {
+
+            min-height: 100vh;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 30px;
+
+            position: relative;
+
+            overflow: hidden;
+
+            color: var(--white);
+
+            font-family:
+                "Inter",
+                sans-serif;
+
+            background:
+
+                radial-gradient(
+                    circle at 50% 45%,
+                    rgba(0,234,255,.055),
+                    transparent 30%
+                ),
+
+                radial-gradient(
+                    circle at 10% 90%,
+                    rgba(36,107,255,.055),
+                    transparent 30%
+                ),
+
+                radial-gradient(
+                    circle at 90% 10%,
+                    rgba(0,234,255,.04),
+                    transparent 28%
+                ),
+
+                var(--bg);
+        }
+
+
+        /* =========================================================
+           CYBER GRID
+        ========================================================= */
+
+        body::before {
+
+            content: "";
+
+            position: fixed;
+
+            inset: -100px;
+
+            z-index: -5;
+
+            pointer-events: none;
+
+            background-image:
+
+                linear-gradient(
+                    rgba(0,234,255,.035) 1px,
+                    transparent 1px
+                ),
+
+                linear-gradient(
+                    90deg,
+                    rgba(0,234,255,.035) 1px,
+                    transparent 1px
+                );
+
+            background-size: 55px 55px;
+
+            transform: perspective(700px)
+                       rotateX(55deg)
+                       translateY(130px)
+                       scale(1.5);
+
+            transform-origin: center bottom;
+
+            mask-image:
+                linear-gradient(
+                    to top,
+                    rgba(0,0,0,.9),
+                    transparent 75%
+                );
+
+            animation: gridMove 18s linear infinite;
+        }
+
+
+        @keyframes gridMove {
+
+            from {
+                background-position:
+                    0 0,
+                    0 0;
+            }
+
+            to {
+                background-position:
+                    0 55px,
+                    55px 0;
+            }
+        }
+
+
+        /* =========================================================
+           ATMOSPHERIC ORB
+        ========================================================= */
+
+        body::after {
+
+            content: "";
+
+            position: fixed;
+
+            width: 650px;
+            height: 650px;
+
+            top: 50%;
+            left: 50%;
+
+            transform:
+                translate(-50%, -50%);
+
+            z-index: -4;
+
+            pointer-events: none;
+
+            border-radius: 50%;
+
+            background:
+                radial-gradient(
+                    circle,
+                    rgba(0,234,255,.075),
+                    rgba(0,234,255,.025) 35%,
+                    transparent 70%
+                );
+
+            filter: blur(18px);
+
+            animation:
+                atmosphere 8s ease-in-out infinite alternate;
+        }
+
+
+        @keyframes atmosphere {
+
+            from {
+                transform:
+                    translate(-50%, -50%)
+                    scale(.92);
+            }
+
+            to {
+                transform:
+                    translate(-50%, -50%)
+                    scale(1.12);
+            }
+        }
+
+
+        /* =========================================================
+           FLOATING PARTICLES
+        ========================================================= */
+
+        .particle {
+
+            position: fixed;
+
+            width: 2px;
+            height: 2px;
+
+            border-radius: 50%;
+
+            background: var(--cyan);
+
+            box-shadow:
+                0 0 8px var(--cyan);
+
+            opacity: .35;
+
+            pointer-events: none;
+
+            animation:
+                floatParticle linear infinite;
+        }
+
+
+        .p1 {
+            left: 8%;
+            bottom: -10px;
+            animation-duration: 9s;
+        }
+
+        .p2 {
+            left: 21%;
+            bottom: -10px;
+            animation-duration: 13s;
+            animation-delay: 2s;
+        }
+
+        .p3 {
+            left: 38%;
+            bottom: -10px;
+            animation-duration: 11s;
+            animation-delay: 4s;
+        }
+
+        .p4 {
+            left: 61%;
+            bottom: -10px;
+            animation-duration: 15s;
+            animation-delay: 1s;
+        }
+
+        .p5 {
+            left: 79%;
+            bottom: -10px;
+            animation-duration: 10s;
+            animation-delay: 3s;
+        }
+
+        .p6 {
+            left: 91%;
+            bottom: -10px;
+            animation-duration: 14s;
+            animation-delay: 5s;
+        }
+
+
+        @keyframes floatParticle {
+
+            0% {
+                transform:
+                    translateY(0)
+                    scale(.5);
+
+                opacity: 0;
+            }
+
+            15% {
+                opacity: .45;
+            }
+
+            80% {
+                opacity: .2;
+            }
+
+            100% {
+                transform:
+                    translateY(-105vh)
+                    scale(1.2);
+
+                opacity: 0;
+            }
+        }
+
+
+        /* =========================================================
+           MAIN ACCESS FRAME
+        ========================================================= */
+
+        .access-frame {
+
+            width: min(440px, 100%);
+
+            position: relative;
+
+            padding: 1px;
+
+            border-radius: 24px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(0,234,255,.32),
+                    rgba(255,255,255,.04) 35%,
+                    rgba(36,107,255,.18) 70%,
+                    rgba(0,234,255,.08)
+                );
+
+            box-shadow:
+
+                0 35px 100px rgba(0,0,0,.65),
+
+                0 0 70px rgba(0,234,255,.045);
+        }
+
+
+        .login-box {
+
+            position: relative;
+
+            width: 100%;
+
+            padding: 42px 40px 32px;
+
+            background:
+
+                linear-gradient(
+                    145deg,
+                    rgba(10,16,27,.94),
+                    rgba(3,7,13,.97)
+                );
+
+            border-radius: 23px;
+
+            overflow: hidden;
+
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+        }
+
+
+        /* =========================================================
+           TOP ENERGY LINE
+        ========================================================= */
+
+        .login-box::before {
+
+            content: "";
+
+            position: absolute;
+
+            top: 0;
+            left: -45%;
+
+            width: 45%;
+            height: 1px;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    transparent,
+                    var(--cyan),
+                    transparent
+                );
+
+            box-shadow:
+                0 0 12px var(--cyan),
+                0 0 30px rgba(0,234,255,.5);
+
+            animation:
+                scanLine 4.5s linear infinite;
+        }
+
+
+        @keyframes scanLine {
+
+            0% {
+                left: -45%;
+            }
+
+            100% {
+                left: 145%;
+            }
+        }
+
+
+        /* =========================================================
+           INNER HUD CORNERS
+        ========================================================= */
+
+        .corner {
+
+            position: absolute;
+
+            width: 20px;
+            height: 20px;
+
+            pointer-events: none;
+
+            opacity: .8;
+        }
+
+
+        .corner::before,
+        .corner::after {
+
+            content: "";
+
+            position: absolute;
+
+            background: var(--cyan);
+
+            box-shadow:
+                0 0 8px rgba(0,234,255,.5);
+        }
+
+
+        .corner::before {
+
+            width: 20px;
+            height: 1px;
+        }
+
+
+        .corner::after {
+
+            width: 1px;
+            height: 20px;
+        }
+
+
+        .corner.tl {
+            top: 16px;
+            left: 16px;
+        }
+
+        .corner.tr {
+            top: 16px;
+            right: 16px;
+
+            transform: rotate(90deg);
+        }
+
+        .corner.bl {
+            bottom: 16px;
+            left: 16px;
+
+            transform: rotate(-90deg);
+        }
+
+        .corner.br {
+            bottom: 16px;
+            right: 16px;
+
+            transform: rotate(180deg);
+        }
+
+
+        /* =========================================================
+           LOGO
+        ========================================================= */
+
+        .logo-wrap {
+
+            display: flex;
+
+            flex-direction: column;
+
+            align-items: center;
+
+            margin-bottom: 28px;
+        }
+
+
+        .logo-mark {
+
+            width: 52px;
+            height: 52px;
+
+            display: grid;
+            place-items: center;
+
+            margin-bottom: 15px;
+
+            position: relative;
+
+            border: 1px solid rgba(0,234,255,.35);
+
+            border-radius: 14px;
+
+            background:
+                radial-gradient(
+                    circle,
+                    rgba(0,234,255,.12),
+                    rgba(0,234,255,.02) 70%
+                );
+
+            color: var(--cyan);
+
+            font-size: 21px;
+
+            box-shadow:
+
+                inset 0 0 25px rgba(0,234,255,.05),
+
+                0 0 25px rgba(0,234,255,.08);
+
+            animation:
+                logoPulse 3s ease-in-out infinite;
+        }
+
+
+        .logo-mark::before {
+
+            content: "";
+
+            position: absolute;
+
+            inset: -5px;
+
+            border:
+
+                1px solid
+                rgba(0,234,255,.07);
+
+            border-radius: 17px;
+
+            animation:
+                ringRotate 8s linear infinite;
+        }
+
+
+        @keyframes logoPulse {
+
+            0%,100% {
+                box-shadow:
+                    inset 0 0 25px rgba(0,234,255,.05),
+                    0 0 18px rgba(0,234,255,.06);
+            }
+
+            50% {
+                box-shadow:
+                    inset 0 0 30px rgba(0,234,255,.1),
+                    0 0 35px rgba(0,234,255,.14);
+            }
+        }
+
+
+        @keyframes ringRotate {
+
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+
+        .logo {
+
+            color: var(--white);
+
+            font-family:
+                "Space Grotesk",
+                sans-serif;
+
+            font-size: 29px;
+
+            font-weight: 700;
+
+            letter-spacing: 5px;
+
+            text-align: center;
+
+            text-shadow:
+                0 0 20px rgba(0,234,255,.12);
+        }
+
+
+        .logo span {
+
+            color: var(--cyan);
+
+            text-shadow:
+                0 0 12px rgba(0,234,255,.5);
+        }
+
+
+        .subtitle {
+
+            margin-top: 8px;
+
+            color: #536472;
+
+            font-family:
+                "JetBrains Mono",
+                monospace;
+
+            font-size: 8px;
+
+            letter-spacing: 2.2px;
+
+            text-align: center;
+        }
+
+
+        /* =========================================================
+           ACCESS INDICATOR
+        ========================================================= */
+
+        .access-status {
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            gap: 8px;
+
+            margin: 0 auto 28px;
+
+            color: var(--green);
+
+            font-family:
+                "JetBrains Mono",
+                monospace;
+
+            font-size: 8px;
+
+            letter-spacing: 1.5px;
+        }
+
+
+        .access-status .dot {
+
+            width: 6px;
+            height: 6px;
+
+            border-radius: 50%;
+
+            background: var(--green);
+
+            box-shadow:
+                0 0 7px var(--green),
+                0 0 17px rgba(0,255,157,.5);
+
+            animation:
+                onlinePulse 1.5s ease-in-out infinite;
+        }
+
+
+        @keyframes onlinePulse {
+
+            0%,100% {
+                opacity: .45;
+                transform: scale(.8);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.15);
+            }
+        }
+
+
+        /* =========================================================
+           ERROR
+        ========================================================= */
+
+        .error {
+
+            position: relative;
+
+            margin-bottom: 22px;
+
+            padding: 13px 14px;
+
+            border-radius: 10px;
+
+            color: #ff8098;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    rgba(255,59,99,.09),
+                    rgba(255,59,99,.035)
+                );
+
+            border:
+                1px solid
+                rgba(255,59,99,.24);
+
+            font-family:
+                "JetBrains Mono",
+                monospace;
+
+            font-size: 10px;
+
+            line-height: 1.5;
+
+            box-shadow:
+                inset 3px 0 0 var(--red);
+        }
+
+
+        .error::before {
+
+            content: "ACCESS ERROR";
+
+            display: block;
+
+            margin-bottom: 4px;
+
+            color: var(--red);
+
+            font-size: 7px;
+
+            font-weight: 700;
+
+            letter-spacing: 1.5px;
+        }
+
+
+        /* =========================================================
+           FORM
+        ========================================================= */
+
+        form {
+            width: 100%;
+        }
+
+
+        .field {
+
+            position: relative;
+
+            margin-bottom: 20px;
+        }
+
+
+        label {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            margin-bottom: 8px;
+
+            color: #7e8f9d;
+
+            font-family:
+                "JetBrains Mono",
+                monospace;
+
+            font-size: 8px;
+
+            font-weight: 600;
+
+            letter-spacing: 1.4px;
+
+            text-transform: uppercase;
+        }
+
+
+        label::after {
+
+            content: "REQUIRED";
+
+            color: #34434f;
+
+            font-size: 6px;
+
+            letter-spacing: 1px;
+        }
+
+
+        .input-wrap {
+            position: relative;
+        }
+
+
+        .input-icon {
+
+            position: absolute;
+
+            left: 14px;
+            top: 50%;
+
+            transform:
+                translateY(-50%);
+
+            color: #3f5967;
+
+            font-family:
+                "JetBrains Mono",
+                monospace;
+
+            font-size: 11px;
+
+            pointer-events: none;
+
+            transition:
+                color .25s ease,
+                text-shadow .25s ease;
+        }
+
+
+        input {
+
+            width: 100%;
+
+            height: 49px;
+
+            padding:
+                0 15px 0 39px;
+
+            outline: none;
+
+            border:
+                1px solid
+                rgba(255,255,255,.075);
+
+            border-radius: 10px;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    rgba(0,0,0,.38),
+                    rgba(5,12,20,.7)
+                );
+
+            color: var(--white);
+
+            font-family:
+                "Inter",
+                sans-serif;
+
+            font-size: 12px;
+
+            transition:
+                border-color .25s ease,
+                box-shadow .25s ease,
+                background .25s ease,
+                transform .25s ease;
+        }
+
+
+        input::placeholder {
+            color: #354451;
+        }
+
+
+        input:hover {
+
+            border-color:
+                rgba(0,234,255,.14);
+        }
+
+
+        input:focus {
+
+            border-color:
+                rgba(0,234,255,.58);
+
+            background:
+                rgba(0,234,255,.025);
+
+            box-shadow:
+
+                0 0 0 3px
+                rgba(0,234,255,.035),
+
+                0 0 25px
+                rgba(0,234,255,.07),
+
+                inset 0 0 18px
+                rgba(0,234,255,.025);
+        }
+
+
+        input:focus + .input-line {
+            transform: scaleX(1);
+        }
+
+
+        .input-wrap:focus-within .input-icon {
+
+            color: var(--cyan);
+
+            text-shadow:
+                0 0 8px rgba(0,234,255,.5);
+        }
+
+
+        .input-line {
+
+            position: absolute;
+
+            left: 12px;
+            right: 12px;
+            bottom: 0;
+
+            height: 1px;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    transparent,
+                    var(--cyan),
+                    transparent
+                );
+
+            box-shadow:
+                0 0 8px rgba(0,234,255,.5);
+
+            transform:
+                scaleX(0);
+
+            transition:
+                transform .35s ease;
+
+            pointer-events: none;
+        }
+
+
+        /* =========================================================
+           ACCESS BUTTON
+        ========================================================= */
+
+        button {
+
+            position: relative;
+
+            width: 100%;
+
+            height: 51px;
+
+            margin-top: 3px;
+
+            border: 1px solid
+                rgba(0,234,255,.6);
+
+            border-radius: 10px;
+
+            overflow: hidden;
+
+            background:
+                linear-gradient(
+                    110deg,
+                    rgba(0,234,255,.12),
+                    rgba(0,234,255,.04)
+                );
+
+            color: var(--cyan);
+
+            font-family:
+                "JetBrains Mono",
+                monospace;
+
+            font-size: 9px;
+
+            font-weight: 700;
+
+            letter-spacing: 1.5px;
+
+            cursor: pointer;
+
+            transition:
+                transform .25s ease,
+                box-shadow .25s ease,
+                background .25s ease,
+                color .25s ease;
+        }
+
+
+        button::before {
+
+            content: "";
+
+            position: absolute;
+
+            top: 0;
+            bottom: 0;
+
+            left: -100%;
+
+            width: 65%;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    transparent,
+                    rgba(255,255,255,.17),
+                    transparent
+                );
+
+            transform: skewX(-20deg);
+
+            transition:
+                left .55s ease;
+        }
+
+
+        button::after {
+
+            content: "";
+
+            position: absolute;
+
+            left: 0;
+            right: 0;
+            bottom: 0;
+
+            height: 1px;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    transparent,
+                    var(--cyan),
+                    transparent
+                );
+
+            box-shadow:
+                0 0 10px var(--cyan);
+        }
+
+
+        button:hover {
+
+            color: #001014;
+
+            background:
+                linear-gradient(
+                    110deg,
+                    var(--cyan),
+                    #54f3ff
+                );
+
+            transform:
+                translateY(-2px);
+
+            box-shadow:
+
+                0 12px 30px
+                rgba(0,234,255,.14),
+
+                0 0 35px
+                rgba(0,234,255,.1);
+        }
+
+
+        button:hover::before {
+            left: 140%;
+        }
+
+
+        button:active {
+
+            transform:
+                translateY(0)
+                scale(.99);
+        }
+
+
+        /* =========================================================
+           SECURITY FOOTER
+        ========================================================= */
+
+        .security {
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            gap: 7px;
+
+            margin-top: 24px;
+
+            color: #3f505d;
+
+            font-family:
+                "JetBrains Mono",
+                monospace;
+
+            font-size: 7px;
+
+            letter-spacing: 1.3px;
+
+            text-align: center;
+        }
+
+
+        .security::before {
+
+            content: "◇";
+
+            color: #50616d;
+
+            font-size: 9px;
+        }
+
+
+        /* =========================================================
+           SYSTEM METADATA
+        ========================================================= */
+
+        .system-meta {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            margin-top: 26px;
+
+            padding-top: 13px;
+
+            border-top:
+                1px solid
+                rgba(255,255,255,.045);
+
+            color: #273540;
+
+            font-family:
+                "JetBrains Mono",
+                monospace;
+
+            font-size: 6px;
+
+            letter-spacing: 1px;
+        }
+
+
+        .system-meta span:last-child {
+            color: #34434f;
+        }
+
+
+        /* =========================================================
+           OUTER HUD LABELS
+        ========================================================= */
+
+        .hud-label {
+
+            position: fixed;
+
+            color: #273640;
+
+            font-family:
+                "JetBrains Mono",
+                monospace;
+
+            font-size: 7px;
+
+            letter-spacing: 1.5px;
+
+            pointer-events: none;
+
+            opacity: .7;
+        }
+
+
+        .hud-top-left {
+            top: 24px;
+            left: 28px;
+        }
+
+
+        .hud-top-right {
+            top: 24px;
+            right: 28px;
+        }
+
+
+        .hud-bottom-left {
+            bottom: 24px;
+            left: 28px;
+        }
+
+
+        .hud-bottom-right {
+            bottom: 24px;
+            right: 28px;
+        }
+
+
+        /* =========================================================
+           RESPONSIVE
+        ========================================================= */
+
+        @media(max-width:600px) {
+
+            body {
+                padding: 18px;
+                overflow-y: auto;
+            }
+
+            .access-frame {
+                width: 100%;
+                max-width: 430px;
+            }
+
+            .login-box {
+                padding:
+                    35px 24px 27px;
+            }
+
+            .logo {
+                font-size: 25px;
+                letter-spacing: 4px;
+            }
+
+            .logo-mark {
+                width: 48px;
+                height: 48px;
+            }
+
+            .hud-label {
+                display: none;
+            }
+        }
+
+
+        @media(max-width:380px) {
+
+            body {
+                padding: 12px;
+            }
+
+            .login-box {
+                padding:
+                    30px 20px 24px;
+            }
+
+            .logo {
+                font-size: 22px;
+            }
+
+            input {
+                height: 47px;
+            }
+
+            button {
+                height: 49px;
+                font-size: 8px;
+            }
+        }
+
+
+        /* =========================================================
+           REDUCED MOTION
+        ========================================================= */
+
+        @media(prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+
+                animation-duration:
+                    .01ms !important;
+
+                animation-iteration-count:
+                    1 !important;
+
+                transition-duration:
+                    .01ms !important;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =====================================================
+         AMBIENT PARTICLES
+    ===================================================== -->
+
+    <div class="particle p1"></div>
+    <div class="particle p2"></div>
+    <div class="particle p3"></div>
+    <div class="particle p4"></div>
+    <div class="particle p5"></div>
+    <div class="particle p6"></div>
+
+
+    <!-- =====================================================
+         HUD LABELS
+    ===================================================== -->
+
+    <div class="hud-label hud-top-left">
+        ELORA // SECURE NODE
+    </div>
+
+    <div class="hud-label hud-top-right">
+        NODE 01 // OWNER
+    </div>
+
+    <div class="hud-label hud-bottom-left">
+        MEDAI / NEURAL CORE
+    </div>
+
+    <div class="hud-label hud-bottom-right">
+        ENCRYPTED SESSION
+    </div>
+
+
+    <!-- =====================================================
+         ACCESS FRAME
+    ===================================================== -->
+
+    <div class="access-frame">
+
+        <div class="login-box">
+
+
+            <!-- HUD CORNERS -->
+
+            <div class="corner tl"></div>
+            <div class="corner tr"></div>
+            <div class="corner bl"></div>
+            <div class="corner br"></div>
+
+
+            <!-- =================================================
+                 BRAND
+            ================================================= -->
+
+            <div class="logo-wrap">
+
+                <div class="logo-mark">
+                    ✦
+                </div>
+
+                <div class="logo">
+                    ELORA <span>MEDAI</span>
+                </div>
+
+                <div class="subtitle">
+                    OWNER CONTROL CENTER
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 SYSTEM STATUS
+            ================================================= -->
+
+            <div class="access-status">
+
+                <div class="dot"></div>
+
+                SECURE SYSTEM ONLINE
+
+            </div>
+
+
+            <!-- =================================================
+                 ERROR
+            ================================================= -->
+
+            {% if error %}
+
+                <div class="error">
+                    {{ error }}
+                </div>
+
+            {% endif %}
+
+
+            <!-- =================================================
+                 LOGIN FORM
+            ================================================= -->
+
+            <form
+                method="POST"
+                action="{{ url_for('owner_login') }}"
+            >
+
+
+                <!-- EMAIL -->
+
+                <div class="field">
+
+                    <label>
+                        Owner Email
+                    </label>
+
+                    <div class="input-wrap">
+
+                        <span class="input-icon">
+                            @
+                        </span>
+
+                        <input
+                            type="email"
+                            name="email"
+                            placeholder="owner@elora.med"
+                            autocomplete="username"
+                            required
+                        >
+
+                        <div class="input-line"></div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- PASSWORD -->
+
+                <div class="field">
+
+                    <label>
+                        Password
+                    </label>
+
+                    <div class="input-wrap">
+
+                        <span class="input-icon">
+                            ◈
+                        </span>
+
+                        <input
+                            type="password"
+                            name="password"
+                            placeholder="••••••••••••"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <div class="input-line"></div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ACCESS -->
+
+                <button type="submit">
+                    ACCESS CONTROL CENTER
+                </button>
+
+
+            </form>
+
+
+            <!-- =================================================
+                 SECURITY
+            ================================================= -->
+
+            <div class="security">
+                AUTHORIZED OWNER ACCESS ONLY
+            </div>
+
+
+            <!-- =================================================
+                 SYSTEM META
+            ================================================= -->
+
+            <div class="system-meta">
+
+                <span>
+                    ELORA-MEDAI // SECURE
+                </span>
+
+                <span>
+                    NEURAL // 01
+                </span>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+</body>
+
+</html>

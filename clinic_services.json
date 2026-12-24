@@ -1,0 +1,132 @@
+[
+  {
+    "clinic_name": "Tebib Diagnostic Center",
+    "category": "service",
+    "service_en": "1.5 Tesla MRI",
+    "service_am": "1.5 ቴስላ ኤምአርአይ",
+    "price_etb": 6000,
+    "policy_note": "Price supplied in the team's collection brief; confirm with the clinic before quoting.",
+    "source_url": "https://ethiotebibhospital.com/tebib-diagnostic-center/",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "clinic_name": "Tebib Diagnostic Center",
+    "category": "service",
+    "service_en": "CT Scan",
+    "service_am": "ሲቲ ስካን",
+    "price_etb": 4500,
+    "policy_note": "Price supplied in the team's collection brief; confirm with the clinic before quoting.",
+    "source_url": "https://ethiotebibhospital.com/departments/radiology-department/",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "clinic_name": "Tebib Diagnostic Center",
+    "category": "service",
+    "service_en": "Digital X-ray",
+    "service_am": "ዲጂታል ኤክስሬይ",
+    "price_etb": null,
+    "policy_note": "Ask the clinic / confirm at reception.",
+    "source_url": "https://ethiotebibhospital.com/tebib-diagnostic-center/",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "clinic_name": "Tebib Diagnostic Center",
+    "category": "service",
+    "service_en": "Ultrasound",
+    "service_am": "አልትራሳውንድ",
+    "price_etb": null,
+    "policy_note": "Ask the clinic / confirm at reception.",
+    "source_url": "https://ethiotebibhospital.com/tebib-diagnostic-center/",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "clinic_name": "Tebib Diagnostic Center",
+    "category": "service",
+    "service_en": "Doppler ultrasound",
+    "service_am": "ዶፕለር አልትራሳውንድ",
+    "price_etb": null,
+    "policy_note": "Ask the clinic / confirm at reception.",
+    "source_url": "https://ethiotebibhospital.com/departments/radiology-department/",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "clinic_name": "Tebib Diagnostic Center",
+    "category": "service",
+    "service_en": "Bone density scan (DEXA)",
+    "service_am": "የአጥንት ጥንካሬ ምርመራ (DEXA)",
+    "price_etb": null,
+    "policy_note": "Ask the clinic / confirm at reception.",
+    "source_url": "https://ethiotebibhospital.com/departments/radiology-department/",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "clinic_name": "Tebib Diagnostic Center",
+    "category": "policy",
+    "service_en": "Service opening hours",
+    "service_am": "የአገልግሎት መስጫ ሰዓት",
+    "price_etb": null,
+    "policy_note": "Opening hours have not yet been confirmed. Ask the clinic / confirm at reception.",
+    "source_url": "https://ethiotebibhospital.com/contact-us/",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "clinic_name": "Tebib Diagnostic Center",
+    "category": "policy",
+    "service_en": "Doctor's referral requirement",
+    "service_am": "የሐኪም ሪፈራል መስፈርት",
+    "price_etb": null,
+    "policy_note": "Referral requirements have not yet been confirmed. Ask the clinic / confirm at reception.",
+    "source_url": "https://ethiotebibhospital.com/tebib-diagnostic-center/",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "clinic_name": "Tebib Diagnostic Center",
+    "category": "policy",
+    "service_en": "Contrast material availability and payment",
+    "service_am": "የኮንትራስት መድኃኒት አቅርቦትና ክፍያ",
+    "price_etb": null,
+    "policy_note": "Availability and payment arrangements have not yet been confirmed. Ask the clinic / confirm at reception.",
+    "source_url": "https://ethiotebibhospital.com/departments/radiology-department/",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "clinic_name": "Tebib Diagnostic Center",
+    "category": "policy",
+    "service_en": "Report turnaround time",
+    "service_am": "የውጤት መዘጋጃ ጊዜ",
+    "price_etb": null,
+    "policy_note": "Report turnaround time has not yet been confirmed. Ask the clinic / confirm at reception.",
+    "source_url": "https://ethiotebibhospital.com/tebib-diagnostic-center/",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "clinic_name": "Tebib Diagnostic Center",
+    "category": "policy",
+    "service_en": "Appointment and booking requirements",
+    "service_am": "የቀጠሮና የቦታ ማስያዝ መስፈርቶች",
+    "price_etb": null,
+    "policy_note": "Booking requirements have not yet been confirmed. Ask the clinic / confirm at reception.",
+    "source_url": "https://ethiotebibhospital.com/contact-us/",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "clinic_name": "Tebib Diagnostic Center",
+    "category": "policy",
+    "service_en": "Preparation instructions before imaging",
+    "service_am": "ከምርመራ በፊት የዝግጅት መመሪያዎች",
+    "price_etb": null,
+    "policy_note": "Preparation instructions depend on the examination and have not yet been confirmed. Ask the clinic / confirm at reception.",
+    "source_url": "https://ethiotebibhospital.com/departments/radiology-department/",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "clinic_name": "Tebib Diagnostic Center",
+    "category": "policy",
+    "service_en": "Insurance acceptance",
+    "service_am": "የጤና መድን ተቀባይነት",
+    "price_etb": null,
+    "policy_note": "Insurance acceptance has not yet been confirmed. Ask the clinic / confirm at reception.",
+    "source_url": "https://ethiotebibhospital.com/contact-us/",
+    "verified_date": "2026-12-24"
+  }
+]

@@ -1,0 +1,1120 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#020617">
+<title>ELORA MEDAI | Clinical Intelligence</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg:#020617;
+    --surface:rgba(11,18,36,.88);
+    --surface2:#111c33;
+    --cyan:#00c6ff;
+    --cyan2:#38bdf8;
+    --text:#f8fafc;
+    --muted:#94a3b8;
+    --border:rgba(0,198,255,.18);
+    --green:#4ade80;
+}
+
+* {box-sizing:border-box}
+
+html {scroll-behavior:smooth}
+
+body {
+    margin:0;
+    min-height:100vh;
+    overflow-x:hidden;
+    color:var(--text);
+    background:var(--bg);
+    font-family:Inter,sans-serif;
+}
+
+body::before {
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:-2;
+    pointer-events:none;
+    background:
+        radial-gradient(ellipse at 50% 0%,rgba(0,198,255,.16),transparent 48%),
+        radial-gradient(circle at 5% 60%,rgba(0,198,255,.07),transparent 25%),
+        radial-gradient(circle at 95% 80%,rgba(37,99,235,.08),transparent 25%);
+}
+
+body::after {
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:-1;
+    pointer-events:none;
+    opacity:.12;
+    background-image:linear-gradient(rgba(0,198,255,.08) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(0,198,255,.08) 1px,transparent 1px);
+    background-size:55px 55px;
+    mask-image:linear-gradient(to bottom,black,transparent 85%);
+}
+
+button,input {font:inherit}
+
+button:focus-visible,input:focus-visible {
+    outline:2px solid var(--cyan);
+    outline-offset:3px;
+}
+
+/* ANIMATED LIGHT EFFECTS */
+
+.ambient {
+    position:fixed;
+    width:350px;
+    height:350px;
+    border-radius:50%;
+    filter:blur(110px);
+    opacity:.12;
+    pointer-events:none;
+    z-index:-1;
+    animation:ambientFloat 12s ease-in-out infinite alternate;
+}
+
+.ambient.one {
+    background:#00c6ff;
+    top:15%;
+    left:-180px;
+}
+
+.ambient.two {
+    background:#2563eb;
+    bottom:0;
+    right:-180px;
+    animation-delay:-5s;
+}
+
+@keyframes ambientFloat {
+    from {transform:translate(0,0) scale(1)}
+    to {transform:translate(70px,-45px) scale(1.25)}
+}
+
+/* NAVIGATION */
+
+.topbar {
+    height:78px;
+    padding:0 7%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid var(--border);
+    background:rgba(2,6,23,.82);
+    backdrop-filter:blur(20px);
+    position:sticky;
+    top:0;
+    z-index:20;
+    animation:slideDown .7s ease both;
+}
+
+@keyframes slideDown {
+    from {opacity:0;transform:translateY(-15px)}
+    to {opacity:1;transform:translateY(0)}
+}
+
+.brand {
+    display:flex;
+    align-items:center;
+    gap:13px;
+    font-family:Poppins,sans-serif;
+    font-size:15px;
+    font-weight:800;
+    letter-spacing:1px;
+}
+
+.brand-icon {
+    width:43px;
+    height:43px;
+    display:grid;
+    place-items:center;
+    color:var(--cyan);
+    font-size:25px;
+    border-radius:13px;
+    background:rgba(0,198,255,.1);
+    border:1px solid rgba(0,198,255,.45);
+    box-shadow:0 0 20px rgba(0,198,255,.12),inset 0 0 15px rgba(0,198,255,.08);
+    animation:logoGlow 3s infinite alternate;
+}
+
+@keyframes logoGlow {
+    from {box-shadow:0 0 10px rgba(0,198,255,.12)}
+    to {box-shadow:0 0 28px rgba(0,198,255,.4),0 0 50px rgba(0,198,255,.08)}
+}
+
+.brand small {
+    display:block;
+    margin-top:3px;
+    color:var(--muted);
+    font-family:Inter,sans-serif;
+    font-size:9px;
+    letter-spacing:2.5px;
+}
+
+.nav-right {
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.language {
+    background:var(--surface2);
+    color:white;
+    border:1px solid var(--border);
+    padding:10px 17px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:11px;
+    font-weight:700;
+    transition:.25s;
+}
+
+.language:hover {
+    color:var(--cyan);
+    border-color:var(--cyan);
+    box-shadow:0 0 18px rgba(0,198,255,.12);
+}
+
+/* HERO */
+
+.container {
+    max-width:1100px;
+    margin:auto;
+    padding:72px 22px 40px;
+}
+
+.hero {
+    text-align:center;
+    margin-bottom:43px;
+    animation:heroReveal .9s ease both;
+}
+
+@keyframes heroReveal {
+    from {opacity:0;transform:translateY(25px)}
+    to {opacity:1;transform:translateY(0)}
+}
+
+.eyebrow {
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    color:var(--cyan);
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:3px;
+}
+
+.eyebrow::before,.eyebrow::after {
+    content:"";
+    width:22px;
+    height:1px;
+    background:var(--cyan);
+    box-shadow:0 0 10px var(--cyan);
+}
+
+h1 {
+    font-family:Poppins,sans-serif;
+    font-size:clamp(35px,6vw,59px);
+    line-height:1.2;
+    letter-spacing:-2px;
+    margin:20px 0 14px;
+}
+
+h1 span {
+    color:var(--cyan);
+    text-shadow:0 0 30px rgba(0,198,255,.25);
+}
+
+.hero p {
+    max-width:590px;
+    margin:auto;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.9;
+}
+
+.trust-line {
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:22px;
+    margin-top:25px;
+    color:#a5b4c7;
+    font-size:10px;
+}
+
+.trust-line span {
+    display:flex;
+    align-items:center;
+    gap:7px;
+}
+
+.trust-dot {
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 10px var(--green);
+}
+
+/* CHAT WINDOW */
+
+.assistant-card {
+    max-width:800px;
+    margin:auto;
+    position:relative;
+    border:1px solid rgba(0,198,255,.23);
+    border-radius:21px;
+    overflow:hidden;
+    background:var(--surface);
+    backdrop-filter:blur(20px);
+    box-shadow:0 25px 90px rgba(0,0,0,.45),0 0 40px rgba(0,198,255,.06);
+    animation:cardReveal 1s .2s ease both;
+}
+
+@keyframes cardReveal {
+    from {opacity:0;transform:translateY(30px) scale(.985)}
+    to {opacity:1;transform:translateY(0) scale(1)}
+}
+
+.assistant-card::before {
+    content:"";
+    position:absolute;
+    top:0;
+    left:-100%;
+    width:60%;
+    height:1px;
+    background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+    animation:lightSweep 6s infinite;
+}
+
+@keyframes lightSweep {
+    0% {left:-100%}
+    55%,100% {left:150%}
+}
+
+.assistant-header {
+    min-height:78px;
+    padding:17px 23px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid var(--border);
+    background:rgba(17,28,51,.55);
+}
+
+.assistant-identity {
+    display:flex;
+    align-items:center;
+    gap:13px;
+}
+
+.avatar {
+    width:46px;
+    height:46px;
+    display:grid;
+    place-items:center;
+    border-radius:14px;
+    color:var(--cyan);
+    font-size:24px;
+    background:rgba(0,198,255,.1);
+    border:1px solid rgba(0,198,255,.3);
+    animation:logoGlow 3s infinite alternate;
+}
+
+.assistant-name {
+    font-size:13px;
+    font-weight:800;
+}
+
+.assistant-status {
+    color:var(--green);
+    font-size:10px;
+    margin-top:5px;
+}
+
+.assistant-tag {
+    color:var(--cyan);
+    border:1px solid rgba(0,198,255,.25);
+    background:rgba(0,198,255,.06);
+    padding:8px 12px;
+    border-radius:30px;
+    font-size:9px;
+    font-weight:800;
+    letter-spacing:1px;
+}
+
+/* MESSAGES */
+
+.messages {
+    height:420px;
+    overflow-y:auto;
+    padding:25px;
+    display:flex;
+    flex-direction:column;
+    gap:19px;
+    scroll-behavior:smooth;
+}
+
+.messages::-webkit-scrollbar {width:5px}
+.messages::-webkit-scrollbar-thumb {
+    background:#26364e;
+    border-radius:10px;
+}
+
+.message-wrap {
+    max-width:88%;
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    animation:messageIn .35s ease both;
+}
+
+@keyframes messageIn {
+    from {opacity:0;transform:translateY(12px)}
+    to {opacity:1;transform:translateY(0)}
+}
+
+.bot-wrap {align-self:flex-start}
+.user-wrap {align-self:flex-end}
+
+.message-label {
+    color:var(--muted);
+    font-size:9px;
+    letter-spacing:.8px;
+    padding:0 5px;
+}
+
+.message {
+    padding:14px 17px;
+    border-radius:15px;
+    font-size:12px;
+    line-height:1.9;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+}
+
+.message.bot {
+    background:linear-gradient(145deg,rgba(17,28,51,.96),rgba(11,18,36,.95));
+    border:1px solid var(--border);
+    border-top-left-radius:3px;
+}
+
+.message.user {
+    background:linear-gradient(135deg,rgba(0,198,255,.17),rgba(0,100,180,.12));
+    border:1px solid rgba(0,198,255,.3);
+    border-top-right-radius:3px;
+}
+
+.answer-meta {
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    padding:0 5px;
+}
+
+.ai-label {
+    color:var(--cyan);
+    font-size:9px;
+    font-weight:800;
+}
+
+.source-link {
+    color:#94a3b8;
+    font-size:9px;
+    text-decoration:none;
+    border-bottom:1px dotted #64748b;
+}
+
+.source-link:hover {color:var(--cyan)}
+
+/* TYPING ANIMATION */
+
+.typing {
+    display:flex;
+    align-items:center;
+    gap:5px;
+    padding:6px 2px;
+}
+
+.typing span {
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:var(--cyan);
+    animation:typing 1s infinite ease-in-out;
+}
+
+.typing span:nth-child(2) {animation-delay:.15s}
+.typing span:nth-child(3) {animation-delay:.3s}
+
+@keyframes typing {
+    0%,60%,100% {opacity:.3;transform:translateY(0)}
+    30% {opacity:1;transform:translateY(-6px)}
+}
+
+/* SUGGESTIONS */
+
+.quick-area {
+    padding:0 23px 19px;
+}
+
+.quick-label {
+    color:var(--muted);
+    font-size:9px;
+    font-weight:800;
+    letter-spacing:1.8px;
+    margin-bottom:13px;
+}
+
+.quick-questions {
+    display:flex;
+    flex-wrap:wrap;
+    gap:9px;
+}
+
+.quick-questions button {
+    background:rgba(2,6,23,.5);
+    border:1px solid rgba(0,198,255,.24);
+    color:#cbd5e1;
+    border-radius:30px;
+    padding:10px 14px;
+    font-size:10px;
+    cursor:pointer;
+    transition:.25s;
+}
+
+.quick-questions button:hover {
+    background:rgba(0,198,255,.1);
+    border-color:var(--cyan);
+    color:var(--cyan);
+    transform:translateY(-3px);
+    box-shadow:0 5px 18px rgba(0,198,255,.1);
+}
+
+/* INPUT */
+
+.input-area {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:17px 20px;
+    border-top:1px solid var(--border);
+    background:rgba(2,6,23,.4);
+}
+
+.input-area input {
+    flex:1;
+    min-width:0;
+    background:var(--surface2);
+    color:white;
+    border:1px solid var(--border);
+    border-radius:11px;
+    padding:15px;
+    outline:none;
+    font-size:12px;
+    transition:.25s;
+}
+
+.input-area input:focus {
+    border-color:var(--cyan);
+    box-shadow:0 0 0 3px rgba(0,198,255,.07),0 0 20px rgba(0,198,255,.07);
+}
+
+.input-area input::placeholder {color:#718096}
+
+.send {
+    min-height:46px;
+    border:0;
+    border-radius:11px;
+    background:var(--cyan);
+    color:#00111c;
+    padding:0 22px;
+    font-size:10px;
+    font-weight:900;
+    letter-spacing:.7px;
+    cursor:pointer;
+    transition:.25s;
+}
+
+.send:hover {
+    background:#65dcff;
+    transform:translateY(-2px);
+    box-shadow:0 0 24px rgba(0,198,255,.28);
+}
+
+.send:disabled {opacity:.5;cursor:wait;transform:none}
+
+/* VOICE CONTROLS */
+
+.voice-controls {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:12px 21px 15px;
+    border-top:1px solid rgba(148,163,184,.08);
+    background:rgba(2,6,23,.3);
+}
+
+.voice-left {
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.mic-btn {
+    width:39px;
+    height:39px;
+    flex-shrink:0;
+    display:grid;
+    place-items:center;
+    color:var(--cyan);
+    background:rgba(0,198,255,.09);
+    border:1px solid rgba(0,198,255,.35);
+    border-radius:11px;
+    font-size:17px;
+    cursor:pointer;
+    transition:.25s;
+}
+
+.mic-btn:hover,.mic-btn.listening {
+    background:var(--cyan);
+    color:#020617;
+    box-shadow:0 0 22px rgba(0,198,255,.35);
+}
+
+.mic-btn.listening {
+    animation:micPulse 1s infinite;
+}
+
+@keyframes micPulse {
+    50% {box-shadow:0 0 0 9px rgba(0,198,255,.09),0 0 25px var(--cyan)}
+}
+
+.voice-status {
+    color:var(--muted);
+    font-size:10px;
+}
+
+.voice-right {
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.voice-toggle {
+    background:transparent;
+    color:var(--cyan);
+    border:1px solid rgba(0,198,255,.2);
+    border-radius:8px;
+    padding:8px 11px;
+    cursor:pointer;
+    font-size:9px;
+    font-weight:700;
+    transition:.2s;
+}
+
+.voice-toggle:hover {
+    background:rgba(0,198,255,.08);
+    border-color:var(--cyan);
+}
+
+/* DISCLAIMER AND FOOTER */
+
+.disclaimer {
+    max-width:800px;
+    margin:20px auto 0;
+    padding:15px 20px;
+    text-align:center;
+    color:#8493a8;
+    font-size:10px;
+    line-height:1.9;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:rgba(11,18,36,.48);
+}
+
+.disclaimer strong {color:#dbeafe}
+
+footer {
+    text-align:center;
+    padding:35px 15px;
+    color:#64748b;
+    font-size:10px;
+    letter-spacing:.4px;
+}
+
+footer span {color:var(--cyan);font-weight:800}
+
+@media(max-width:600px) {
+    .topbar {height:68px;padding:0 14px}
+    .brand {font-size:12px;gap:9px}
+    .brand-icon {width:37px;height:37px}
+    .brand small {font-size:7px}
+    .container {padding:48px 12px 25px}
+    .hero {margin-bottom:30px}
+    h1 {letter-spacing:-1px}
+    .hero p {font-size:12px}
+    .trust-line {gap:11px;font-size:9px}
+    .assistant-header {padding:14px}
+    .assistant-tag {font-size:8px;padding:7px 9px}
+    .messages {height:400px;padding:17px 13px}
+    .message-wrap {max-width:95%}
+    .message {padding:12px 13px;font-size:12px}
+    .quick-area {padding:0 13px 15px}
+    .quick-questions {gap:7px}
+    .quick-questions button {padding:9px 11px;font-size:9px}
+    .input-area {padding:12px;gap:7px}
+    .input-area input {padding:13px 10px;font-size:11px}
+    .send {padding:0 13px;min-height:43px}
+    .voice-controls {padding:11px 12px 13px}
+    .voice-status {font-size:9px}
+    .voice-toggle {font-size:8px;padding:8px}
+    .disclaimer {padding:12px;font-size:9px}
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after {
+        animation-duration:.01ms!important;
+        transition-duration:.01ms!important;
+        scroll-behavior:auto!important;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="ambient one"></div>
+<div class="ambient two"></div>
+
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-icon">✳</div>
+        <div>
+            ELORA MEDAI
+            <small>CLINICAL INTELLIGENCE</small>
+        </div>
+    </div>
+
+    <div class="nav-right">
+        <button class="language" id="languageBtn" type="button">አማርኛ</button>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <div class="eyebrow" id="eyebrow">SMART CLINIC INFORMATION</div>
+
+        <h1 id="heroTitle">Your Clinic <span>Assistant.</span></h1>
+
+        <p id="heroDescription">
+            Ask about diagnostic services, available information and clinic policies.
+            Get clear answers in English or Amharic.
+        </p>
+
+        <div class="trust-line">
+            <span><i class="trust-dot"></i><span id="trustOne">Bilingual assistance</span></span>
+            <span><i class="trust-dot"></i><span id="trustTwo">Public clinic information</span></span>
+            <span><i class="trust-dot"></i><span id="trustThree">Human handover available</span></span>
+        </div>
+    </section>
+
+    <section class="assistant-card">
+
+        <div class="assistant-header">
+            <div class="assistant-identity">
+                <div class="avatar">✳</div>
+                <div>
+                    <div class="assistant-name">ELORA MEDAI Assistant</div>
+                    <div class="assistant-status" id="status">● Information assistant</div>
+                </div>
+            </div>
+
+            <div class="assistant-tag">AI ASSISTANT</div>
+        </div>
+
+        <div class="messages" id="messages" aria-live="polite">
+            <div class="message-wrap bot-wrap">
+                <div class="message-label">ELORA MEDAI</div>
+                <div class="message bot" id="welcomeMessage">Hello! Welcome to ELORA MEDAI.
+I can help you find information about clinic services, prices and policies.
+
+What would you like to know?</div>
+            </div>
+        </div>
+
+        <div class="quick-area">
+            <div class="quick-label" id="quickLabel">SUGGESTED QUESTIONS</div>
+
+            <div class="quick-questions">
+                <button type="button" onclick="askQuick('What is the MRI price?','የMRI ምርመራ ዋጋ ስንት ነው؟')">MRI price</button>
+                <button type="button" onclick="askQuick('How much is a CT scan?','የCT Scan ዋጋ ስንት ነው?')">CT scan</button>
+                <button type="button" onclick="askQuick('What are the opening hours?','የሥራ ሰዓታችሁ ስንት ነው?')">Opening hours</button>
+                <button type="button" onclick="askQuick('How do I book an appointment?','እንዴት ቀጠሮ ማስያዝ እችላለሁ?')">Appointments</button>
+            </div>
+        </div>
+
+        <form class="input-area" id="chatForm">
+            <input
+                id="questionInput"
+                type="text"
+                placeholder="Ask about clinic services..."
+                autocomplete="off"
+                required
+            >
+            <button class="send" id="sendBtn" type="submit">SEND ➜</button>
+        </form>
+
+        <div class="voice-controls">
+            <div class="voice-left">
+                <button type="button" class="mic-btn" id="micBtn" title="Start voice input">🎙</button>
+                <span class="voice-status" id="voiceStatus">Voice input ready</span>
+            </div>
+
+            <div class="voice-right">
+                <button type="button" class="voice-toggle" id="voiceToggle">🔊 Voice answers ON</button>
+            </div>
+        </div>
+
+    </section>
+
+    <div class="disclaimer" id="disclaimer">
+        <strong>Important:</strong>
+        ELORA MEDAI provides public clinic information only. It does not diagnose
+        conditions, recommend treatment or replace professional medical advice.
+        Unconfirmed information must be verified with the clinic.
+    </div>
+
+</main>
+
+<footer>
+    Powered by <span>ELORA TECH</span> · Logical Architecture for Global Solutions
+</footer>
+
+<script>
+let currentLanguage = "en";
+let voiceEnabled = true;
+let recognition = null;
+let isListening = false;
+
+const messages = document.getElementById("messages");
+const input = document.getElementById("questionInput");
+const sendBtn = document.getElementById("sendBtn");
+const micBtn = document.getElementById("micBtn");
+const voiceStatus = document.getElementById("voiceStatus");
+const voiceToggle = document.getElementById("voiceToggle");
+
+const translations = {
+    en: {
+        button:"አማርኛ",
+        eyebrow:"SMART CLINIC INFORMATION",
+        title:'Your Clinic <span>Assistant.</span>',
+        description:"Ask about diagnostic services, available information and clinic policies. Get clear answers in English or Amharic.",
+        welcome:"Hello! Welcome to ELORA MEDAI.\nI can help you find information about clinic services, prices and policies.\n\nWhat would you like to know?",
+        placeholder:"Ask about clinic services...",
+        send:"SEND ➜",
+        quick:"SUGGESTED QUESTIONS",
+        disclaimer:"<strong>Important:</strong> ELORA MEDAI provides public clinic information only. It does not diagnose conditions, recommend treatment or replace professional medical advice. Unconfirmed information must be verified with the clinic.",
+        status:"● Information assistant",
+        trustOne:"Bilingual assistance",
+        trustTwo:"Public clinic information",
+        trustThree:"Human handover available",
+        listening:"Listening...",
+        ready:"Voice input ready",
+        voiceOn:"🔊 Voice answers ON",
+        voiceOff:"🔇 Voice answers OFF"
+    },
+    am: {
+        button:"English",
+        eyebrow:"የክሊኒክ መረጃ ስርዓት",
+        title:'የክሊኒክዎ <span>ረዳት።</span>',
+        description:"ስለ ምርመራ አገልግሎቶች፣ ዋጋዎች እና የክሊኒኩ መመሪያዎች በአማርኛ ወይም በእንግሊዝኛ ይጠይቁ።",
+        welcome:"ሰላም! ወደ ELORA MEDAI እንኳን በደህና መጡ።\nስለ ክሊኒኩ አገልግሎቶች፣ ዋጋዎች እና መመሪያዎች መረጃ ማግኘት እንዲችሉ እረዳዎታለሁ።\n\nምን ማወቅ ይፈልጋሉ?",
+        placeholder:"ስለ ክሊኒኩ አገልግሎቶች ይጠይቁ...",
+        send:"ላክ ➜",
+        quick:"የተጠቆሙ ጥያቄዎች",
+        disclaimer:"<strong>አስፈላጊ:</strong> ELORA MEDAI የክሊኒኩን ይፋዊ መረጃ ብቻ ያቀርባል። በሽታ አይመረምርም፣ ህክምና አይመክርም። ያልተረጋገጠ መረጃ ከክሊኒኩ መረጋገጥ አለበት።",
+        status:"● የመረጃ ረዳት",
+        trustOne:"በሁለት ቋንቋ",
+        trustTwo:"ይፋዊ የክሊኒክ መረጃ",
+        trustThree:"ወደ ሰራተኛ ማስተላለፍ",
+        listening:"እየሰማሁ ነው...",
+        ready:"የድምፅ ግቤት ዝግጁ ነው",
+        voiceOn:"🔊 የድምፅ መልስ በርቷል",
+        voiceOff:"🔇 የድምፅ መልስ ጠፍቷል"
+    }
+};
+
+function toggleLanguage() {
+    currentLanguage = currentLanguage === "en" ? "am" : "en";
+    const t = translations[currentLanguage];
+
+    document.getElementById("languageBtn").textContent = t.button;
+    document.getElementById("eyebrow").textContent = t.eyebrow;
+    document.getElementById("heroTitle").innerHTML = t.title;
+    document.getElementById("heroDescription").textContent = t.description;
+    document.getElementById("welcomeMessage").textContent = t.welcome;
+    input.placeholder = t.placeholder;
+    sendBtn.textContent = t.send;
+    document.getElementById("quickLabel").textContent = t.quick;
+    document.getElementById("disclaimer").innerHTML = t.disclaimer;
+    document.getElementById("status").textContent = t.status;
+    document.getElementById("trustOne").textContent = t.trustOne;
+    document.getElementById("trustTwo").textContent = t.trustTwo;
+    document.getElementById("trustThree").textContent = t.trustThree;
+    voiceStatus.textContent = isListening ? t.listening : t.ready;
+    updateVoiceButton();
+}
+
+document.getElementById("languageBtn").addEventListener("click",toggleLanguage);
+
+function addMessage(text,type,metadata={}) {
+    const wrap = document.createElement("div");
+    wrap.className = "message-wrap " + (type === "user" ? "user-wrap" : "bot-wrap");
+
+    const label = document.createElement("div");
+    label.className = "message-label";
+    label.textContent = type === "user" ? "YOU" : "ELORA MEDAI";
+
+    const bubble = document.createElement("div");
+    bubble.className = "message " + type;
+    bubble.textContent = text;
+
+    wrap.appendChild(label);
+    wrap.appendChild(bubble);
+
+    if(type === "bot" && metadata.showAI !== false) {
+        const meta = document.createElement("div");
+        meta.className = "answer-meta";
+
+        const ai = document.createElement("span");
+        ai.className = "ai-label";
+        ai.textContent = "✳ AI-GENERATED";
+        meta.appendChild(ai);
+
+        if(metadata.source) {
+            try {
+                const url = new URL(metadata.source,window.location.origin);
+                if(url.protocol === "https:" || url.protocol === "http:") {
+                    const link = document.createElement("a");
+                    link.className = "source-link";
+                    link.href = url.href;
+                    link.target = "_blank";
+                    link.rel = "noopener noreferrer";
+                    link.textContent = "View information source ↗";
+                    meta.appendChild(link);
+                }
+            } catch(error) {
+                console.warn("Invalid source URL",error);
+            }
+        }
+
+        wrap.appendChild(meta);
+    }
+
+    messages.appendChild(wrap);
+    messages.scrollTop = messages.scrollHeight;
+}
+
+function askQuick(english,amharic) {
+    sendQuestion(currentLanguage === "am" ? amharic : english);
+}
+
+async function sendQuestion(question) {
+    if(!question.trim() || sendBtn.disabled) return;
+
+    if("speechSynthesis" in window) speechSynthesis.cancel();
+
+    addMessage(question,"user");
+    input.value = "";
+    sendBtn.disabled = true;
+
+    const loadingWrap = document.createElement("div");
+    loadingWrap.className = "message-wrap bot-wrap";
+
+    const label = document.createElement("div");
+    label.className = "message-label";
+    label.textContent = "ELORA MEDAI";
+
+    const bubble = document.createElement("div");
+    bubble.className = "message bot";
+
+    const typing = document.createElement("div");
+    typing.className = "typing";
+    typing.innerHTML = "<span></span><span></span><span></span>";
+
+    bubble.appendChild(typing);
+    loadingWrap.appendChild(label);
+    loadingWrap.appendChild(bubble);
+    messages.appendChild(loadingWrap);
+    messages.scrollTop = messages.scrollHeight;
+
+    try {
+        const response = await fetch("/ask",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({question:question})
+        });
+
+        const result = await response.json();
+        loadingWrap.remove();
+
+        if(!response.ok) throw new Error(result.answer || "Request failed");
+
+        addMessage(result.answer,"bot",{
+            source:result.source || result.source_url || null
+        });
+
+        speakAnswer(result.answer);
+
+    } catch(error) {
+        loadingWrap.remove();
+
+        addMessage(
+            currentLanguage === "am"
+            ? "ይቅርታ፣ አሁን ከአገልጋዩ ጋር መገናኘት አልተቻለም። እባክዎ እንደገና ይሞክሩ።"
+            : "Sorry, we couldn't connect to the assistant. Please try again.",
+            "bot",
+            {showAI:false}
+        );
+
+        console.error(error);
+
+    } finally {
+        sendBtn.disabled = false;
+        input.focus();
+    }
+}
+
+document.getElementById("chatForm").addEventListener("submit",function(event) {
+    event.preventDefault();
+    sendQuestion(input.value);
+});
+
+/* VOICE ASSISTANT */
+
+function getSpeechLanguage() {
+    return currentLanguage === "am" ? "am-ET" : "en-US";
+}
+
+function speakAnswer(text) {
+    if(!voiceEnabled || !("speechSynthesis" in window)) return;
+
+    speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = getSpeechLanguage();
+    utterance.rate = 0.93;
+    utterance.pitch = 1;
+    utterance.volume = 1;
+
+    speechSynthesis.speak(utterance);
+}
+
+function updateVoiceButton() {
+    const t = translations[currentLanguage];
+    voiceToggle.textContent = voiceEnabled ? t.voiceOn : t.voiceOff;
+}
+
+voiceToggle.addEventListener("click",function() {
+    voiceEnabled = !voiceEnabled;
+
+    if(!voiceEnabled && "speechSynthesis" in window) {
+        speechSynthesis.cancel();
+    }
+
+    updateVoiceButton();
+});
+
+const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if(SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onstart = function() {
+        isListening = true;
+        micBtn.classList.add("listening");
+        voiceStatus.textContent = translations[currentLanguage].listening;
+    };
+
+    recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript;
+        input.value = transcript;
+        sendQuestion(transcript);
+    };
+
+    recognition.onerror = function(event) {
+        isListening = false;
+        micBtn.classList.remove("listening");
+
+        if(event.error === "not-allowed") {
+            voiceStatus.textContent = "Microphone permission denied";
+        } else if(event.error === "no-speech") {
+            voiceStatus.textContent = "No speech detected. Try again.";
+        } else {
+            voiceStatus.textContent = "Voice recognition unavailable";
+        }
+
+        console.error("Speech recognition error:",event.error);
+    };
+
+    recognition.onend = function() {
+        isListening = false;
+        micBtn.classList.remove("listening");
+
+        if(!voiceStatus.textContent.includes("denied") &&
+           !voiceStatus.textContent.includes("unavailable") &&
+           !voiceStatus.textContent.includes("detected")) {
+            voiceStatus.textContent = translations[currentLanguage].ready;
+        }
+    };
+
+    micBtn.addEventListener("click",function() {
+        if(isListening) {
+            recognition.stop();
+            return;
+        }
+
+        try {
+            recognition.lang = getSpeechLanguage();
+            recognition.start();
+        } catch(error) {
+            console.error(error);
+            voiceStatus.textContent = "Please try again";
+        }
+    });
+
+} else {
+    micBtn.disabled = true;
+    micBtn.title = "Speech recognition is not supported by this browser";
+    voiceStatus.textContent = "Voice input unsupported in this browser";
+}
+
+if(!("speechSynthesis" in window)) {
+    voiceEnabled = false;
+    voiceToggle.disabled = true;
+}
+
+updateVoiceButton();
+</script>
+
+</body>
+</html>
