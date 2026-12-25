@@ -69,6 +69,10 @@ app.config["SQLALCHEMY_DATABASE_URI"] = (
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db = SQLAlchemy(app)
+
+# ELORA MEDAI — additive Endometriosis Research Library
+from endometriosis_module import register_endometriosis_module
+register_endometriosis_module(app, db)
 # =========================================================
 # CHAT — CONVERSATION
 # =========================================================
