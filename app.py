@@ -70,9 +70,6 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db = SQLAlchemy(app)
 
-# ELORA MEDAI — additive Endometriosis Research Library
-from endometriosis_module import register_endometriosis_module
-register_endometriosis_module(app, db)
 # =========================================================
 # CHAT — CONVERSATION
 # =========================================================
@@ -806,41 +803,29 @@ with app.app_context():
             with open(dataset_path, "r", encoding="utf-8") as file:
                 records = json.load(file)
 
-            clinic_name = "Tebib Diagnostic Center"
-
-            existing_items = ClinicItem.query.filter_by(
-                clinic_name=clinic_name
-            ).all()
-
+            # MULTI-PROVIDER PUBLIC CLINIC DATASET SYNC
+            # Key records by provider + category + service to avoid collisions.
+            existing_items = ClinicItem.query.all()
             existing_map = {
-                (item.category, item.service_en): item
+                (item.clinic_name, item.category, item.service_en): item
                 for item in existing_items
             }
 
-            dataset_keys = set()
-
             for record in records:
-
                 key = (
+                    record["clinic_name"],
                     record["category"],
                     record["service_en"]
                 )
-
-                dataset_keys.add(key)
-
                 item = existing_map.get(key)
 
                 if item:
-                    # UPDATE EXISTING RECORD
-                    item.clinic_name = record["clinic_name"]
                     item.service_am = record["service_am"]
                     item.price_etb = record.get("price_etb")
                     item.policy_note = record.get("policy_note")
                     item.source_url = record["source_url"]
                     item.verified_date = record["verified_date"]
-
                 else:
-                    # ADD NEW RECORD
                     db.session.add(ClinicItem(
                         clinic_name=record["clinic_name"],
                         category=record["category"],
@@ -852,31 +837,16 @@ with app.app_context():
                         verified_date=record["verified_date"]
                     ))
 
-            # REMOVE OBSOLETE TEBIB DATASET RECORDS
-            for key, item in existing_map.items():
-                if key not in dataset_keys:
-                    db.session.delete(item)
-
+            # Do not delete records during startup sync; this avoids accidental
+            # removal of data belonging to another provider.
             db.session.commit()
-
-            total_records = ClinicItem.query.filter_by(
-                clinic_name=clinic_name
-            ).count()
-
-            print(
-                f"ELORA CLINIC DATA: "
-                f"{total_records} RECORDS SYNCHRONIZED"
-            )
-
+            total_records = ClinicItem.query.count()
+            print(f"ELORA CLINIC DATA: {total_records} RECORDS SYNCHRONIZED")
         except Exception:
             db.session.rollback()
             app.logger.exception(
                 "Clinic dataset synchronization failed"
             )
-
-    else:
-        print("ELORA CLINIC DATA: JSON FILE NOT FOUND")
-
     # -------------------------------------------------
     # CREATE INITIAL OWNER
     # -------------------------------------------------
@@ -1066,9 +1036,15 @@ def public_clinic_assistant():
     # LOAD DATABASE KNOWLEDGE
     # -------------------------------------------------
 
-    items = ClinicItem.query.filter_by(
-        clinic_name="Tebib Diagnostic Center"
-    ).all()
+    items = ClinicItem.query.order_by(ClinicItem.clinic_name.asc()).all()
+
+    requested_kpsh = any(term in q for term in ["kpsh", "careplus", "care plus", "st peter", "st. peter"])
+    requested_tebib = any(term in q for term in ["tebib", "ethio tebib"])
+
+    if requested_kpsh:
+        items = [item for item in items if item.clinic_name.lower() == "kpsh careplus"]
+    elif requested_tebib:
+        items = [item for item in items if "tebib" in item.clinic_name.lower()]
 
     if not items:
         return respond(
@@ -1129,7 +1105,10 @@ def public_clinic_assistant():
         "fibroscan": [
             "fibroscan", "fibro scan",
             "ፋይብሮስካን"
-        ]
+        ],
+        "cbc": ["cbc", "complete blood count", "full blood count"],
+        "lft": ["lft", "liver function test", "liver function tests"],
+        "rft": ["rft", "renal function test", "kidney function test"]
     }
 
     def contains_term(text, terms):
@@ -1498,6 +1477,11 @@ def public_clinic_assistant():
                         "with clinic reception."
                     )
 
+            answer += (
+                f"\n\nProvider: {item.clinic_name}"
+                f"\nPrice checked: {item.verified_date}"
+                f"\nSource: {item.source_url}"
+            )
             return respond(
                 answer,
                 source=item.source_url,
@@ -1522,6 +1506,11 @@ def public_clinic_assistant():
                     "with clinic reception."
                 )
 
+            answer += (
+                f"\n\nProvider: {item.clinic_name}"
+                f"\nSource checked: {item.verified_date}"
+                f"\nSource: {item.source_url}"
+            )
             return respond(
                 answer,
                 source=item.source_url,

@@ -1,4 +1,3 @@
-
 [
   {
     "clinic_name": "Tebib Diagnostic Center",
@@ -169,5 +168,35 @@
     "policy_note": "For diagnostic prices, bookings and service questions, call the hospital short code 9000. Published contact numbers: +251 935 402 078 and +251 930 099 067. Email: info@ethiotebibhospital.com.",
     "source_url": "https://ethiotebibhospital.com/contact-us/",
     "verified_date": "2026-12-24"
+  },
+  {
+    "clinic_name": "KPSH CarePlus",
+    "category": "service",
+    "service_en": "CBC",
+    "service_am": "ሙሉ የደም ምርመራ",
+    "price_etb": 50,
+    "policy_note": "Published price: ETB 50. KPSH CarePlus lists an estimated result time of 1 hour. Confirm the current price and preparation requirements directly with the provider.",
+    "source_url": "https://careplus.kpsh.gov.et/services.php",
+    "verified_date": "2026-12-25"
+  },
+  {
+    "clinic_name": "KPSH CarePlus",
+    "category": "service",
+    "service_en": "LFT",
+    "service_am": "የጉበት ተግባር ምርመራ",
+    "price_etb": 450,
+    "policy_note": "Published price: ETB 450. KPSH CarePlus lists an estimated result time of 5 hours. Confirm the current price and preparation requirements directly with the provider.",
+    "source_url": "https://careplus.kpsh.gov.et/services.php",
+    "verified_date": "2026-12-25"
+  },
+  {
+    "clinic_name": "KPSH CarePlus",
+    "category": "service",
+    "service_en": "RFT",
+    "service_am": "የኩላሊት ተግባር ምርመራ",
+    "price_etb": 300,
+    "policy_note": "Published price: ETB 300. KPSH CarePlus lists an estimated result time of 5 hours. Confirm the current price and preparation requirements directly with the provider.",
+    "source_url": "https://careplus.kpsh.gov.et/services.php",
+    "verified_date": "2026-12-25"
   }
 ]

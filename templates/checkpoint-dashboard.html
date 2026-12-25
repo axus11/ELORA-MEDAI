@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/checkpoint-dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/elora-2080-dashboard.css') }}">
 </head>
 <body>
   <div class="app-shell">
@@ -22,10 +23,9 @@
         <button class="nav-link active" data-page="overview"><span class="nav-icon">◈</span><span data-en="1. Dashboard" data-am="1. ዳሽቦርድ">1. Dashboard</span></button>
         <button class="nav-link" data-page="patient"><span class="nav-icon">◎</span><span data-en="2. Patient Inquiry" data-am="2. የታካሚ ጥያቄ">2. Patient Inquiry</span></button>
         <button class="nav-link" data-page="cases"><span class="nav-icon">▤</span><span data-en="3. Clinical Case" data-am="3. ክሊኒካዊ ጉዳይ">3. Clinical Case</span></button>
-        <button class="nav-link" data-page="evidence"><span class="nav-icon">⌕</span><span data-en="4. Evidence / Research" data-am="4. ማስረጃ / ጥናት">4. Evidence / Research</span></button>
-        <button class="nav-link" data-page="pharmacy"><span class="nav-icon">✚</span><span data-en="5. Pharmacy Price" data-am="5. የፋርማሲ ዋጋ">5. Pharmacy Price</span></button>
-        <button class="nav-link" data-page="laboratory"><span class="nav-icon">⌬</span><span data-en="6. Laboratory Price" data-am="6. የላብራቶሪ ዋጋ">6. Laboratory Price</span></button>
-        <button class="nav-link" data-page="settings"><span class="nav-icon">⚙</span><span data-en="7. Settings" data-am="7. ቅንብሮች">7. Settings</span></button>
+        <button class="nav-link" data-page="evidence"><span class="nav-icon">⌕</span><span data-en="4. Sources" data-am="4. ምንጮች">4. Sources</span></button>
+        <button class="nav-link" data-page="laboratory"><span class="nav-icon">⌬</span><span data-en="5. Laboratory &amp; Imaging Prices" data-am="5. የላቦራቶሪ እና ምስል ዋጋ">5. Laboratory &amp; Imaging Prices</span></button>
+        <button class="nav-link" data-page="settings"><span class="nav-icon">⚙</span><span data-en="6. Settings" data-am="6. ቅንብሮች">6. Settings</span></button>
       </nav>
       <div class="sidebar-footer">
         <div class="mini-orbit"><span></span><span></span><span></span></div>
@@ -55,18 +55,17 @@
           </div>
           <div class="stats-grid">
             <article class="stat-card"><span class="stat-icon">◎</span><small>INQUIRY RECORDS</small><strong>02</strong><em>Anonymous demo sessions</em></article>
-            <article class="stat-card"><span class="stat-icon">▤</span><small>SYNTHETIC CASES</small><strong>02</strong><em>No real patient records</em></article>
-            <article class="stat-card"><span class="stat-icon">⌕</span><small>PUBLIC SOURCES</small><strong>02</strong><em>Clinic reference pages</em></article>
-            <article class="stat-card"><span class="stat-icon">✚</span><small>PHARMACY ITEMS</small><strong>00</strong><em>No verified list loaded</em></article>
+            <article class="stat-card"><span class="stat-icon">▤</span><small>SYNTHETIC ENQUIRIES</small><strong>02</strong><em>No real patient records</em></article>
+            <article class="stat-card"><span class="stat-icon">⌕</span><small>PROVIDER WEBSITES</small><strong>02</strong><em>Tebib and KPSH CarePlus</em></article>
+            <article class="stat-card"><span class="stat-icon">ETB</span><small>PUBLISHED PRICE ITEMS</small><strong>05</strong><em>Across two providers</em></article>
           </div>
           <div class="grid-two">
-            <article class="panel"><div class="panel-heading"><div><p class="eyebrow">WORKSPACE</p><h3>Seven connected sections</h3></div><span class="tag tag-green">ACTIVE</span></div>
+            <article class="panel"><div class="panel-heading"><div><p class="eyebrow">WORKSPACE</p><h3>Six focused sections</h3></div><span class="tag tag-green">ACTIVE</span></div>
               <div class="module-list">
                 <button data-goto="patient"><span>◎</span><b>Patient Inquiry</b><small>Bilingual question and handover records</small><i>→</i></button>
                 <button data-goto="cases"><span>▤</span><b>Clinical Case</b><small>Synthetic cases and linked services</small><i>→</i></button>
-                <button data-goto="evidence"><span>⌕</span><b>Evidence / Research</b><small>Public sources with review dates</small><i>→</i></button>
-                <button data-goto="pharmacy"><span>✚</span><b>Pharmacy Price</b><small>Public medicine price records</small><i>→</i></button>
-                <button data-goto="laboratory"><span>⌬</span><b>Laboratory Price</b><small>Imaging and laboratory services</small><i>→</i></button>
+                <button data-goto="evidence"><span>⌕</span><b>Sources</b><small>Public provider prices and references</small><i>→</i></button>
+                                <button data-goto="laboratory"><span>⌬</span><b>Laboratory &amp; Imaging Prices</b><small>Published prices from two providers</small><i>→</i></button>
                 <button data-goto="settings"><span>⚙</span><b>Settings</b><small>Language, import and safety rules</small><i>→</i></button>
               </div>
             </article>
@@ -96,45 +95,41 @@
           <div class="section-intro"><p class="eyebrow accent">PAGE 3 / CLINICAL CASE WORKFLOW</p><h2>Clinical <span>Cases</span></h2><p class="muted">Synthetic examples for arranging service information. This area does not diagnose or recommend treatment.</p></div>
           <article class="panel"><div class="panel-heading"><div><p class="eyebrow">SYNTHETIC CASE RECORDS</p><h3>Example case register</h3></div><span class="tag tag-green">2 DEMO CASES</span></div>
             <div class="table-wrap"><table><thead><tr><th>Case ID</th><th>Example topic</th><th>Related services</th><th>Record type</th></tr></thead><tbody>
-              <tr><td><code>CASE-101</code></td><td>Headache examination inquiry</td><td>Brain MRI · CBC Lab</td><td><span class="status status-neutral">SYNTHETIC</span></td></tr>
-              <tr><td><code>CASE-102</code></td><td>Chest examination preparation</td><td>Chest CT Scan · Consultation</td><td><span class="status status-neutral">SYNTHETIC</span></td></tr>
+              <tr><td><code>CASE-101</code></td><td>MRI service and starting-price enquiry</td><td>1.5 Tesla MRI</td><td><span class="status status-neutral">SYNTHETIC</span></td></tr>
+              <tr><td><code>CASE-102</code></td><td>CT service information enquiry</td><td>CT Scan</td><td><span class="status status-neutral">SYNTHETIC</span></td></tr>
             </tbody></table></div>
           </article>
           <div class="notice notice-amber"><b>Important limitation</b><span>Cases are workflow examples only. Do not enter real patient data or use this module to determine diagnoses, tests or treatment.</span></div>
         </section>
 
         <section class="page-section" id="page-evidence">
-          <div class="section-intro"><p class="eyebrow accent">PAGE 4 / VERIFIED SOURCES</p><h2>Evidence <span>&amp; Research</span></h2><p class="muted">Keep a source link and the date your team checked it beside each piece of information.</p></div>
-          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">SOURCE INDEX</p><h3>Public clinic references</h3></div><span class="tag">2 LINKS</span></div>
+          <div class="section-intro"><p class="eyebrow accent">PAGE 4 / VERIFIED SOURCES</p><h2>Sources</h2><p class="muted">Keep a source link and the date your team checked it beside each piece of information.</p></div>
+          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">SOURCE INDEX</p><h3>Public clinic references</h3></div><span class="tag">4 LINKS</span></div>
             <div class="table-wrap"><table><thead><tr><th>Source title</th><th>Publisher</th><th>Last reviewed</th><th>Link</th></tr></thead><tbody>
               <tr><td>Radiology department services</td><td>Tebib Hospital public website</td><td>2026-12-25</td><td><a class="source-link" href="https://ethiotebibhospital.com/departments/radiology-department/" target="_blank" rel="noopener">Open source ↗</a></td></tr>
               <tr><td>Contact information</td><td>Tebib Hospital public website</td><td>2026-12-25</td><td><a class="source-link" href="https://ethiotebibhospital.com/contact-us/" target="_blank" rel="noopener">Open source ↗</a></td></tr>
+              <tr><td>Diagnostic Center price list</td><td>Tebib Hospital public website</td><td>2026-12-25</td><td><a class="source-link" href="https://ethiotebibhospital.com/tebib-diagnostic-center/" target="_blank" rel="noopener">Open source ↗</a></td></tr>
+              <tr><td>Laboratory test prices</td><td>KPSH CarePlus public website</td><td>2026-12-25</td><td><a class="source-link" href="https://careplus.kpsh.gov.et/services.php" target="_blank" rel="noopener">Open source ↗</a></td></tr>
             </tbody></table></div>
             <p class="table-note">“Last reviewed” is the demo review date, not the source's publication date. Verify every claim against the linked page before presenting it as official policy.</p>
           </article>
         </section>
-
-        <section class="page-section" id="page-pharmacy">
-          <div class="section-intro"><p class="eyebrow accent">PAGE 5 / PHARMACY PRICE LIST</p><h2>Pharmacy <span>Prices</span></h2><p class="muted">Only public, source-backed medicine prices belong here.</p></div>
-          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">IMPORT FIELDS</p><h3>Medicine price register</h3></div><span class="tag tag-amber">NO VERIFIED ITEMS</span></div>
-            <div class="table-wrap"><table><thead><tr><th>Medicine (EN / AM)</th><th>Strength</th><th>Price (ETB)</th><th>Availability</th><th>Source / Updated</th></tr></thead><tbody><tr><td colspan="5" class="empty-cell"><span>＋</span><b>No verified public pharmacy prices loaded</b><small>Do not enter estimated prices. Add an item only when a public source URL and review date are available.</small></td></tr></tbody></table></div>
-          </article>
-        </section>
-
-        <section class="page-section" id="page-laboratory">
-          <div class="section-intro"><p class="eyebrow accent">PAGE 6 / LABORATORY &amp; IMAGING PRICE LIST</p><h2>Laboratory <span>&amp; Imaging</span></h2><p class="muted">Service names, categories, starting prices, preparation notes and sources.</p></div>
-          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">SERVICE REGISTER</p><h3>Imaging and laboratory services</h3></div><span class="tag">PRICE CHECK REQUIRED</span></div>
-            <div class="table-wrap"><table><thead><tr><th>Test (EN / AM)</th><th>Category</th><th>Starting price</th><th>Preparation note</th><th>Source</th></tr></thead><tbody>
-              <tr><td><b>MRI Scan</b><small class="subtext">ኤምአርአይ</small></td><td>Imaging</td><td><b>6,000 ETB</b><small class="subtext">Team-collected; confirm current price</small></td><td>Confirm preparation and final price with reception.</td><td><a class="source-link" href="https://ethiotebibhospital.com/departments/radiology-department/" target="_blank" rel="noopener">Source ↗</a></td></tr>
-              <tr><td><b>CT Scan</b><small class="subtext">ሲቲ ስካን</small></td><td>Imaging</td><td><b>4,500 ETB</b><small class="subtext">Team-collected; confirm current price</small></td><td>Final cost may vary; confirm preparation and contrast requirements.</td><td><a class="source-link" href="https://ethiotebibhospital.com/departments/radiology-department/" target="_blank" rel="noopener">Source ↗</a></td></tr>
-              <tr><td><b>CBC</b><small class="subtext">ሙሉ የደም ምርመራ</small></td><td>Laboratory</td><td>Not verified</td><td>Ask the clinic for preparation and result timing.</td><td><a class="source-link" href="https://ethiotebibhospital.com/contact-us/" target="_blank" rel="noopener">Contact ↗</a></td></tr>
+<section class="page-section" id="page-laboratory">
+          <div class="section-intro"><p class="eyebrow accent">PAGE 5 / LABORATORY &amp; IMAGING PRICE LIST</p><h2>Laboratory <span>&amp; Imaging</span></h2><p class="muted">Published prices, provider names, source links and dates checked.</p></div>
+          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">SERVICE REGISTER</p><h3>Published test prices from two providers</h3></div><span class="tag">5 PUBLISHED PRICE ITEMS · 2 PROVIDERS</span></div>
+            <div class="table-wrap"><table><thead><tr><th>Test (EN / AM)</th><th>Category</th><th>Published price</th><th>Notes / result time</th><th>Source</th></tr></thead><tbody>
+              <tr><td><b>MRI Scan</b><small class="subtext">ኤምአርአይ</small></td><td>Imaging · Tebib Diagnostic Center</td><td><b>From 6,000 ETB</b><small class="subtext">Published starting price · checked 2026-12-25</small></td><td>Final price depends on body region and examination; contrast may cost extra.</td><td><a class="source-link" href="https://ethiotebibhospital.com/tebib-diagnostic-center/" target="_blank" rel="noopener">Tebib source ↗</a></td></tr>
+              <tr><td><b>CT Scan</b><small class="subtext">ሲቲ ስካን</small></td><td>Imaging · Tebib Diagnostic Center</td><td><b>From 4,500 ETB</b><small class="subtext">Published starting price · checked 2026-12-25</small></td><td>Final price depends on body region and examination; contrast may cost extra.</td><td><a class="source-link" href="https://ethiotebibhospital.com/tebib-diagnostic-center/" target="_blank" rel="noopener">Tebib source ↗</a></td></tr>
+              <tr><td><b>CBC</b><small class="subtext">ሙሉ የደም ምርመራ</small></td><td>Laboratory · KPSH CarePlus</td><td><b>50 ETB</b><small class="subtext">Published price · checked 2026-12-25</small></td><td>Published result time: about 1 hour. Confirm current price and preparation directly.</td><td><a class="source-link" href="https://careplus.kpsh.gov.et/services.php" target="_blank" rel="noopener">KPSH source ↗</a></td></tr>
+              <tr><td><b>LFT</b><small class="subtext">የጉበት ተግባር ምርመራ</small></td><td>Laboratory · KPSH CarePlus</td><td><b>450 ETB</b><small class="subtext">Published price · checked 2026-12-25</small></td><td>Published result time: about 5 hours. Confirm current price and preparation directly.</td><td><a class="source-link" href="https://careplus.kpsh.gov.et/services.php" target="_blank" rel="noopener">KPSH source ↗</a></td></tr>
+              <tr><td><b>RFT</b><small class="subtext">የኩላሊት ተግባር ምርመራ</small></td><td>Laboratory · KPSH CarePlus</td><td><b>300 ETB</b><small class="subtext">Published price · checked 2026-12-25</small></td><td>Published result time: about 5 hours. Confirm current price and preparation directly.</td><td><a class="source-link" href="https://careplus.kpsh.gov.et/services.php" target="_blank" rel="noopener">KPSH source ↗</a></td></tr>
             </tbody></table></div>
-            <p class="table-note">MRI and CT values above are team-collected starting estimates, not independently verified official prices. Contrast, body region and exam type can change the final amount. Confirm before giving a quote.</p>
+            <p class="table-note">The MRI and CT values are published starting prices; final charges depend on the ordered examination and contrast. KPSH CarePlus publishes the CBC, LFT and RFT prices shown. All five entries were checked on 2026-12-25; confirm current prices with each provider before quoting.</p>
           </article>
         </section>
 
         <section class="page-section" id="page-settings">
-          <div class="section-intro"><p class="eyebrow accent">PAGE 7 / LANGUAGE, DATA IMPORT &amp; SAFETY</p><h2>System <span>Settings</span></h2><p class="muted">Configure language, inspect an import file locally and keep the no-guess safety rules visible.</p></div>
+          <div class="section-intro"><p class="eyebrow accent">PAGE 6 / LANGUAGE, DATA IMPORT &amp; SAFETY</p><h2>System <span>Settings</span></h2><p class="muted">Configure language, inspect an import file locally and keep the no-guess safety rules visible.</p></div>
           <div class="grid-two">
             <article class="panel"><div class="panel-heading"><div><p class="eyebrow">LANGUAGE</p><h3>Interface preference</h3></div></div><div class="setting-row"><div><b>Language toggle</b><small>English / Amharic labels for this dashboard</small></div><div class="segmented"><button class="selected" data-set-lang="en">EN</button><button data-set-lang="am">AM</button></div></div>
               <div class="setting-row"><div><b>Import file preview</b><small>CSV or JSON · local preview only, not saved to server</small></div><label class="file-button">Choose file<input type="file" id="dataFile" accept=".csv,.json,application/json,text/csv"></label></div><p class="file-result" id="fileResult">No file selected.</p>
@@ -156,3 +151,4 @@
   <script src="{{ url_for('static', filename='js/checkpoint-dashboard.js') }}"></script>
 </body>
 </html>
+
