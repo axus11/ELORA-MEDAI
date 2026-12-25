@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071b1b">
+  <title>ELORA MEDAI | Clinical Intelligence Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/checkpoint-dashboard.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/checkpoint-dashboard" aria-label="ELORA MEDAI dashboard home">
+        <span class="brand-mark">E</span>
+        <span><strong>ELORA</strong><small>MEDAI · CLINICAL INTELLIGENCE</small></span>
+      </a>
+      <div class="system-status"><i></i><span data-en="SYSTEM ONLINE" data-am="ሲስተሙ እየሰራ ነው">SYSTEM ONLINE</span></div>
+      <nav class="main-nav" aria-label="Dashboard sections">
+        <button class="nav-link active" data-page="overview"><span class="nav-icon">◈</span><span data-en="1. Dashboard" data-am="1. ዳሽቦርድ">1. Dashboard</span></button>
+        <button class="nav-link" data-page="patient"><span class="nav-icon">◎</span><span data-en="2. Patient Inquiry" data-am="2. የታካሚ ጥያቄ">2. Patient Inquiry</span></button>
+        <button class="nav-link" data-page="cases"><span class="nav-icon">▤</span><span data-en="3. Clinical Case" data-am="3. ክሊኒካዊ ጉዳይ">3. Clinical Case</span></button>
+        <button class="nav-link" data-page="evidence"><span class="nav-icon">⌕</span><span data-en="4. Evidence / Research" data-am="4. ማስረጃ / ጥናት">4. Evidence / Research</span></button>
+        <button class="nav-link" data-page="pharmacy"><span class="nav-icon">✚</span><span data-en="5. Pharmacy Price" data-am="5. የፋርማሲ ዋጋ">5. Pharmacy Price</span></button>
+        <button class="nav-link" data-page="laboratory"><span class="nav-icon">⌬</span><span data-en="6. Laboratory Price" data-am="6. የላብራቶሪ ዋጋ">6. Laboratory Price</span></button>
+        <button class="nav-link" data-page="settings"><span class="nav-icon">⚙</span><span data-en="7. Settings" data-am="7. ቅንብሮች">7. Settings</span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="mini-orbit"><span></span><span></span><span></span></div>
+        <p>LOGICAL ARCHITECTURE<br>FOR GLOBAL SOLUTIONS</p>
+        <small>ELORA MEDAI · DEMO INTERFACE</small>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation">☰</button>
+          <div><p class="eyebrow">CLINICAL INTELLIGENCE &amp; PUBLIC CLINIC INFO</p><h1 id="pageTitle">Dashboard Overview</h1></div>
+        </div>
+        <div class="topbar-actions">
+          <span class="date-chip" id="todayDate">25 DEC 2026</span>
+          <button class="language-toggle" id="languageToggle" type="button"><span class="lang-active">EN</span><span>AM</span></button>
+          <div class="user-chip"><span class="user-avatar">E</span><span><b>ELORA</b><small>DEMO ADMIN</small></span></div>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="page-section active" id="page-overview">
+          <div class="welcome-row">
+            <div><p class="eyebrow accent">PUBLIC CLINIC INFORMATION WORKSPACE</p><h2>Welcome to <span>ELORA MEDAI</span></h2><p class="muted">A bilingual information workspace for clinic services, verified prices, sources and safe handover.</p></div>
+            <div class="online-card"><span class="pulse"></span><div><b>System status</b><small>Interface ready · Demo data only</small></div></div>
+          </div>
+          <div class="stats-grid">
+            <article class="stat-card"><span class="stat-icon">◎</span><small>INQUIRY RECORDS</small><strong>02</strong><em>Anonymous demo sessions</em></article>
+            <article class="stat-card"><span class="stat-icon">▤</span><small>SYNTHETIC CASES</small><strong>02</strong><em>No real patient records</em></article>
+            <article class="stat-card"><span class="stat-icon">⌕</span><small>PUBLIC SOURCES</small><strong>02</strong><em>Clinic reference pages</em></article>
+            <article class="stat-card"><span class="stat-icon">✚</span><small>PHARMACY ITEMS</small><strong>00</strong><em>No verified list loaded</em></article>
+          </div>
+          <div class="grid-two">
+            <article class="panel"><div class="panel-heading"><div><p class="eyebrow">WORKSPACE</p><h3>Seven connected sections</h3></div><span class="tag tag-green">ACTIVE</span></div>
+              <div class="module-list">
+                <button data-goto="patient"><span>◎</span><b>Patient Inquiry</b><small>Bilingual question and handover records</small><i>→</i></button>
+                <button data-goto="cases"><span>▤</span><b>Clinical Case</b><small>Synthetic cases and linked services</small><i>→</i></button>
+                <button data-goto="evidence"><span>⌕</span><b>Evidence / Research</b><small>Public sources with review dates</small><i>→</i></button>
+                <button data-goto="pharmacy"><span>✚</span><b>Pharmacy Price</b><small>Public medicine price records</small><i>→</i></button>
+                <button data-goto="laboratory"><span>⌬</span><b>Laboratory Price</b><small>Imaging and laboratory services</small><i>→</i></button>
+                <button data-goto="settings"><span>⚙</span><b>Settings</b><small>Language, import and safety rules</small><i>→</i></button>
+              </div>
+            </article>
+            <article class="panel safety-panel"><div class="panel-heading"><div><p class="eyebrow">DATA GOVERNANCE</p><h3>Public data only</h3></div><span class="shield">✓</span></div>
+              <p class="muted">This demo must not contain real patient names, phone numbers or private medical records.</p>
+              <div class="safety-rule"><b>01</b><span>Use synthetic or public information only.</span></div>
+              <div class="safety-rule"><b>02</b><span>Never invent prices, availability or clinic policies.</span></div>
+              <div class="safety-rule"><b>03</b><span>Stop diagnosis, treatment and prescription requests; hand them to qualified staff.</span></div>
+              <div class="notice"><b>Human handover</b><span>Unknown or unsafe questions are marked for staff follow-up. The flag alone is not a staff notification.</span></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="page-section" id="page-patient">
+          <div class="section-intro"><p class="eyebrow accent">PAGE 2 / PATIENT INQUIRY &amp; HANDOVER</p><h2>Patient <span>Inquiry</span></h2><p class="muted">A privacy-preserving record of public service questions in Amharic or English. No personal identity fields are collected here.</p></div>
+          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">DEMO SCHEMA</p><h3>Inquiry records</h3></div><span class="tag">SYNTHETIC</span></div>
+            <div class="table-wrap"><table><thead><tr><th>Session ID</th><th>Language</th><th>Question text</th><th>Handover status</th></tr></thead><tbody>
+              <tr><td><code>DEMO-P01</code></td><td><span class="pill">AM</span></td><td>የMRI ዋጋ ስንት ነው?</td><td><span class="status status-ok">ANSWERED</span></td></tr>
+              <tr><td><code>DEMO-P02</code></td><td><span class="pill">EN</span></td><td>Can you diagnose my symptoms?</td><td><span class="status status-warn">HAND TO STAFF</span></td></tr>
+            </tbody></table></div>
+            <p class="table-note">These rows are illustrative synthetic examples from the checkpoint design, not actual patient conversations.</p>
+          </article>
+          <article class="panel slim-panel"><h3>Safety handover rule</h3><p class="muted">For diagnosis, medication or prescription requests, refunds, and unsupported questions, the assistant must clearly say it cannot verify or provide that service and direct the user to qualified clinic staff.</p></article>
+        </section>
+
+        <section class="page-section" id="page-cases">
+          <div class="section-intro"><p class="eyebrow accent">PAGE 3 / CLINICAL CASE WORKFLOW</p><h2>Clinical <span>Cases</span></h2><p class="muted">Synthetic examples for arranging service information. This area does not diagnose or recommend treatment.</p></div>
+          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">SYNTHETIC CASE RECORDS</p><h3>Example case register</h3></div><span class="tag tag-green">2 DEMO CASES</span></div>
+            <div class="table-wrap"><table><thead><tr><th>Case ID</th><th>Example topic</th><th>Related services</th><th>Record type</th></tr></thead><tbody>
+              <tr><td><code>CASE-101</code></td><td>Headache examination inquiry</td><td>Brain MRI · CBC Lab</td><td><span class="status status-neutral">SYNTHETIC</span></td></tr>
+              <tr><td><code>CASE-102</code></td><td>Chest examination preparation</td><td>Chest CT Scan · Consultation</td><td><span class="status status-neutral">SYNTHETIC</span></td></tr>
+            </tbody></table></div>
+          </article>
+          <div class="notice notice-amber"><b>Important limitation</b><span>Cases are workflow examples only. Do not enter real patient data or use this module to determine diagnoses, tests or treatment.</span></div>
+        </section>
+
+        <section class="page-section" id="page-evidence">
+          <div class="section-intro"><p class="eyebrow accent">PAGE 4 / VERIFIED SOURCES</p><h2>Evidence <span>&amp; Research</span></h2><p class="muted">Keep a source link and the date your team checked it beside each piece of information.</p></div>
+          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">SOURCE INDEX</p><h3>Public clinic references</h3></div><span class="tag">2 LINKS</span></div>
+            <div class="table-wrap"><table><thead><tr><th>Source title</th><th>Publisher</th><th>Last reviewed</th><th>Link</th></tr></thead><tbody>
+              <tr><td>Radiology department services</td><td>Tebib Hospital public website</td><td>2026-12-25</td><td><a class="source-link" href="https://ethiotebibhospital.com/departments/radiology-department/" target="_blank" rel="noopener">Open source ↗</a></td></tr>
+              <tr><td>Contact information</td><td>Tebib Hospital public website</td><td>2026-12-25</td><td><a class="source-link" href="https://ethiotebibhospital.com/contact-us/" target="_blank" rel="noopener">Open source ↗</a></td></tr>
+            </tbody></table></div>
+            <p class="table-note">“Last reviewed” is the demo review date, not the source's publication date. Verify every claim against the linked page before presenting it as official policy.</p>
+          </article>
+        </section>
+
+        <section class="page-section" id="page-pharmacy">
+          <div class="section-intro"><p class="eyebrow accent">PAGE 5 / PHARMACY PRICE LIST</p><h2>Pharmacy <span>Prices</span></h2><p class="muted">Only public, source-backed medicine prices belong here.</p></div>
+          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">IMPORT FIELDS</p><h3>Medicine price register</h3></div><span class="tag tag-amber">NO VERIFIED ITEMS</span></div>
+            <div class="table-wrap"><table><thead><tr><th>Medicine (EN / AM)</th><th>Strength</th><th>Price (ETB)</th><th>Availability</th><th>Source / Updated</th></tr></thead><tbody><tr><td colspan="5" class="empty-cell"><span>＋</span><b>No verified public pharmacy prices loaded</b><small>Do not enter estimated prices. Add an item only when a public source URL and review date are available.</small></td></tr></tbody></table></div>
+          </article>
+        </section>
+
+        <section class="page-section" id="page-laboratory">
+          <div class="section-intro"><p class="eyebrow accent">PAGE 6 / LABORATORY &amp; IMAGING PRICE LIST</p><h2>Laboratory <span>&amp; Imaging</span></h2><p class="muted">Service names, categories, starting prices, preparation notes and sources.</p></div>
+          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">SERVICE REGISTER</p><h3>Imaging and laboratory services</h3></div><span class="tag">PRICE CHECK REQUIRED</span></div>
+            <div class="table-wrap"><table><thead><tr><th>Test (EN / AM)</th><th>Category</th><th>Starting price</th><th>Preparation note</th><th>Source</th></tr></thead><tbody>
+              <tr><td><b>MRI Scan</b><small class="subtext">ኤምአርአይ</small></td><td>Imaging</td><td><b>6,000 ETB</b><small class="subtext">Team-collected; confirm current price</small></td><td>Confirm preparation and final price with reception.</td><td><a class="source-link" href="https://ethiotebibhospital.com/departments/radiology-department/" target="_blank" rel="noopener">Source ↗</a></td></tr>
+              <tr><td><b>CT Scan</b><small class="subtext">ሲቲ ስካን</small></td><td>Imaging</td><td><b>4,500 ETB</b><small class="subtext">Team-collected; confirm current price</small></td><td>Final cost may vary; confirm preparation and contrast requirements.</td><td><a class="source-link" href="https://ethiotebibhospital.com/departments/radiology-department/" target="_blank" rel="noopener">Source ↗</a></td></tr>
+              <tr><td><b>CBC</b><small class="subtext">ሙሉ የደም ምርመራ</small></td><td>Laboratory</td><td>Not verified</td><td>Ask the clinic for preparation and result timing.</td><td><a class="source-link" href="https://ethiotebibhospital.com/contact-us/" target="_blank" rel="noopener">Contact ↗</a></td></tr>
+            </tbody></table></div>
+            <p class="table-note">MRI and CT values above are team-collected starting estimates, not independently verified official prices. Contrast, body region and exam type can change the final amount. Confirm before giving a quote.</p>
+          </article>
+        </section>
+
+        <section class="page-section" id="page-settings">
+          <div class="section-intro"><p class="eyebrow accent">PAGE 7 / LANGUAGE, DATA IMPORT &amp; SAFETY</p><h2>System <span>Settings</span></h2><p class="muted">Configure language, inspect an import file locally and keep the no-guess safety rules visible.</p></div>
+          <div class="grid-two">
+            <article class="panel"><div class="panel-heading"><div><p class="eyebrow">LANGUAGE</p><h3>Interface preference</h3></div></div><div class="setting-row"><div><b>Language toggle</b><small>English / Amharic labels for this dashboard</small></div><div class="segmented"><button class="selected" data-set-lang="en">EN</button><button data-set-lang="am">AM</button></div></div>
+              <div class="setting-row"><div><b>Import file preview</b><small>CSV or JSON · local preview only, not saved to server</small></div><label class="file-button">Choose file<input type="file" id="dataFile" accept=".csv,.json,application/json,text/csv"></label></div><p class="file-result" id="fileResult">No file selected.</p>
+            </article>
+            <article class="panel"><div class="panel-heading"><div><p class="eyebrow">SAFETY POLICY</p><h3>Required system rules</h3></div><span class="shield">✓</span></div>
+              <div class="policy-row"><span>01</span><div><b>Unknown information</b><small>Say “I couldn't verify this” and direct the user to staff.</small></div></div>
+              <div class="policy-row"><span>02</span><div><b>Prohibited actions</b><small>No diagnosis, treatment decisions, prescriptions or refund promises.</small></div></div>
+              <div class="policy-row"><span>03</span><div><b>Source metadata</b><small>Store source_url and updated_at with imported records.</small></div></div>
+              <div class="policy-row"><span>04</span><div><b>Privacy</b><small>Use synthetic or public data only; never upload private patient details.</small></div></div>
+            </article>
+          </div>
+          <div class="notice"><b>Import note</b><span>This page currently previews a selected CSV/JSON file in the browser. It does not write data to the Flask database. Connect and validate a server-side import endpoint before using it for real records.</span></div>
+        </section>
+
+        <footer class="page-footer"><span>ELORA MEDAI · CLINICAL INTELLIGENCE ENGINE</span><span>This is for informational purposes only. For medical advice or diagnosis, consult a professional.</span></footer>
+      </div>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='js/checkpoint-dashboard.js') }}"></script>
+</body>
+</html>

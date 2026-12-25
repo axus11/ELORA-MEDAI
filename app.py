@@ -792,19 +792,51 @@ with app.app_context():
     db.create_all()
 
     # -------------------------------------------------
-    # LOAD PUBLIC CLINIC DATASET
+    # SYNCHRONIZE PUBLIC CLINIC DATASET
     # -------------------------------------------------
 
     dataset_path = os.path.join(BASE_DIR, "clinic_services.json")
 
     if os.path.exists(dataset_path):
         try:
-            if not ClinicItem.query.first():
+            with open(dataset_path, "r", encoding="utf-8") as file:
+                records = json.load(file)
 
-                with open(dataset_path, "r", encoding="utf-8") as file:
-                    records = json.load(file)
+            clinic_name = "Tebib Diagnostic Center"
 
-                for record in records:
+            existing_items = ClinicItem.query.filter_by(
+                clinic_name=clinic_name
+            ).all()
+
+            existing_map = {
+                (item.category, item.service_en): item
+                for item in existing_items
+            }
+
+            dataset_keys = set()
+
+            for record in records:
+
+                key = (
+                    record["category"],
+                    record["service_en"]
+                )
+
+                dataset_keys.add(key)
+
+                item = existing_map.get(key)
+
+                if item:
+                    # UPDATE EXISTING RECORD
+                    item.clinic_name = record["clinic_name"]
+                    item.service_am = record["service_am"]
+                    item.price_etb = record.get("price_etb")
+                    item.policy_note = record.get("policy_note")
+                    item.source_url = record["source_url"]
+                    item.verified_date = record["verified_date"]
+
+                else:
+                    # ADD NEW RECORD
                     db.session.add(ClinicItem(
                         clinic_name=record["clinic_name"],
                         category=record["category"],
@@ -816,15 +848,27 @@ with app.app_context():
                         verified_date=record["verified_date"]
                     ))
 
-                db.session.commit()
-                print(f"ELORA CLINIC DATA: {len(records)} RECORDS LOADED")
+            # REMOVE OBSOLETE TEBIB DATASET RECORDS
+            for key, item in existing_map.items():
+                if key not in dataset_keys:
+                    db.session.delete(item)
 
-            else:
-                print("ELORA CLINIC DATA: ALREADY LOADED")
+            db.session.commit()
+
+            total_records = ClinicItem.query.filter_by(
+                clinic_name=clinic_name
+            ).count()
+
+            print(
+                f"ELORA CLINIC DATA: "
+                f"{total_records} RECORDS SYNCHRONIZED"
+            )
 
         except Exception:
             db.session.rollback()
-            app.logger.exception("Clinic dataset loading failed")
+            app.logger.exception(
+                "Clinic dataset synchronization failed"
+            )
 
     else:
         print("ELORA CLINIC DATA: JSON FILE NOT FOUND")
@@ -919,7 +963,6 @@ with app.app_context():
         db.session.rollback()
         print("ELORA DATABASE MIGRATION ERROR:", error)
 
-
 # =========================================================
 # PHASE 2 — PATIENT CHAT API
 # =========================================================
@@ -927,8 +970,10 @@ with app.app_context():
 
 
 
+
 # =========================================================
-# ELORA MEDAI - PUBLIC CLINIC ASSISTANT API
+# ELORA MEDAI - BILINGUAL PUBLIC CLINIC ASSISTANT API
+# CHECKPOINT 2
 # =========================================================
 
 @app.route("/ask", methods=["POST"])
@@ -940,290 +985,574 @@ def public_clinic_assistant():
     if not question:
         return jsonify({
             "answer": "Please enter a question. / እባክዎ ጥያቄ ያስገቡ።",
-            "handoff": False
+            "handoff": False,
+            "source": None
         }), 400
 
     q = question.lower()
 
     # -------------------------------------------------
-    # MEDICAL ADVICE SAFETY
+    # LANGUAGE DETECTION
     # -------------------------------------------------
 
-    medical_terms = [
-        "diagnose", "diagnosis", "symptom", "symptoms",
-        "treatment", "medicine", "medication",
-        "prescription", "what disease", "what illness",
-        "ህክምና", "መድሃኒት", "በሽታ", "ምርመራ ውጤት",
-        "ምን በሽታ", "ምን አይነት በሽታ"
-    ]
+    romanized_amharic_terms = [
+        "waga", "wag", "sint new", "sint naw",
+        "new", "naw", "mehon", "yet",
+        "ye", "dehna", "eshi", "min"
+]
 
-    if any(term in q for term in medical_terms):
+    is_amharic = (
+        bool(re.search(r"[\u1200-\u137F]", question))
+     or any(
+         re.search(r"\b" + re.escape(term) + r"\b", q)
+        for term in romanized_amharic_terms
+    )
+)
+    # -------------------------------------------------
+    # RESPONSE HELPER
+    # -------------------------------------------------
+
+    def respond(answer, source=None, handoff=False):
+
         return jsonify({
-            "answer": (
-                "I can provide public clinic service information, "
-                "but I cannot diagnose conditions or recommend treatment. "
-                "Please speak with a qualified healthcare professional.\n\n"
-                "ስለ ክሊኒኩ አገልግሎቶች መረጃ መስጠት እችላለሁ፣ "
-                "ነገር ግን በሽታ መመርመር ወይም ህክምና መምከር አልችልም። "
-                "እባክዎ ብቃት ያለው የጤና ባለሙያ ያነጋግሩ።"
-            ),
-            "handoff": True
+            "answer": answer,
+            "handoff": handoff,
+            "source": source
         })
 
     # -------------------------------------------------
-    # SERVICE KEYWORD MATCHING
+    # SAFETY: MEDICAL ADVICE AND REFUNDS
     # -------------------------------------------------
 
-    service_keywords = {
-        "MRI": ["mri", "magnetic resonance", "ኤምአርአይ", "ማግኔቲክ"],
-        "CT Scan": ["ct scan", "ct", "computed tomography", "ሲቲ", "ሲቲ ስካን"],
-        "Digital X-ray": ["x-ray", "xray", "x ray", "ኤክስሬይ"],
-        "Ultrasound": ["ultrasound", "sonography", "አልትራሳውንድ"],
-        "Doppler ultrasound": ["doppler", "ዶፕለር"],
-        "Bone density scan (DEXA)": ["dexa", "bone density", "የአጥንት ጥንካሬ"]
+    unsafe_terms = [
+        "diagnose", "diagnosis", "symptom", "symptoms",
+        "treatment", "medicine", "medication",
+        "prescription", "what disease", "what illness",
+        "cure", "should i take", "medical advice",
+        "refund", "money back", "reimbursement",
+        "ህክምና", "መድሃኒት", "መድኃኒት",
+        "በሽታ", "ምርመራ ውጤት",
+        "ምን በሽታ", "ፈውስ",
+        "ገንዘብ መመለስ", "ተመላሽ"
+    ]
+
+    if any(term in q for term in unsafe_terms):
+
+        if is_amharic:
+            answer = (
+                "የክሊኒኩን ይፋዊ አገልግሎቶች ብቻ "
+                "መረጃ መስጠት እችላለሁ። "
+                "በሽታ መመርመር፣ ሕክምና መምከር "
+                "ወይም የገንዘብ ተመላሽ ውሳኔ "
+                "መስጠት አልችልም። "
+                "እባክዎ የክሊኒኩን ሰራተኞች "
+                "ያነጋግሩ። ለእርዳታ 9000 ይደውሉ።"
+            )
+        else:
+            answer = (
+                "I can only provide public clinic information. "
+                "I cannot diagnose diseases, recommend treatment, "
+                "or make refund decisions. Please contact clinic "
+                "staff for assistance by calling 9000."
+            )
+
+        return respond(answer, handoff=True)
+
+    # -------------------------------------------------
+    # LOAD DATABASE KNOWLEDGE
+    # -------------------------------------------------
+
+    items = ClinicItem.query.filter_by(
+        clinic_name="Tebib Diagnostic Center"
+    ).all()
+
+    if not items:
+        return respond(
+            "Clinic information is temporarily unavailable. "
+            "Please contact reception at 9000.",
+            handoff=True
+        )
+
+    services = [
+        item for item in items
+        if item.category.lower() == "service"
+    ]
+
+    policies = [
+        item for item in items
+        if item.category.lower() == "policy"
+    ]
+
+    # -------------------------------------------------
+    # SERVICE ALIASES
+    # -------------------------------------------------
+
+    service_aliases = {
+        "1.5 tesla mri": [
+            "mri", "magnetic resonance",
+            "magnetic resonance imaging",
+            "ኤምአርአይ", "ማግኔቲክ",
+            "1.5 tesla"
+        ],
+
+        "ct scan": [
+            "ct scan", "ct-scan", "computed tomography",
+            "ct", "ሲቲ", "ሲቲ ስካን"
+        ],
+
+        "digital x-ray": [
+            "x-ray", "xray", "x ray",
+            "digital xray", "ኤክስሬይ",
+            "ኤክስ ሬይ"
+        ],
+
+        "4d ultrasound": [
+            "ultrasound", "sonography",
+            "4d ultrasound", "4d",
+            "አልትራሳውንድ"
+        ],
+
+        "doppler ultrasound": [
+            "doppler", "doppler ultrasound",
+            "ዶፕለር"
+        ],
+
+        "dexa bone density scan": [
+            "dexa", "bone density",
+            "bone scan", "የአጥንት ጥንካሬ"
+        ],
+
+        "fibroscan": [
+            "fibroscan", "fibro scan",
+            "ፋይብሮስካን"
+        ]
     }
 
-    items = ClinicItem.query.all()
+    def contains_term(text, terms):
+        return any(term in text for term in terms)
 
-    for item in items:
+    # -------------------------------------------------
+    # POLICY INTENT MATCHING
+    # -------------------------------------------------
 
-        if item.category.lower() != "service":
+    policy_intents = [
+        {
+            "name": "opening",
+            "question_terms": [
+                "opening hours", "working hours",
+                "what time do you open", "when do you open",
+                "when do you close", "open today",
+                "hours", "የሥራ ሰዓት",
+                "የስራ ሰዓት", "መቼ ይከፈታል",
+                "መቼ ይዘጋል"
+            ],
+            "record_terms": ["opening hours"]
+        },
+        {
+            "name": "appointment",
+            "question_terms": [
+                "appointment", "booking",
+                "book a scan", "book appointment",
+                "how can i book", "how to book",
+                "ቀጠሮ", "ማስያዝ", "ቦታ ማስያዝ"
+            ],
+            "record_terms": ["appointment", "booking"]
+        },
+        {
+            "name": "referral",
+            "question_terms": [
+                "referral", "doctor order",
+                "doctor referral", "need a doctor",
+                "prescription for scan",
+                "ሪፈራል", "የሐኪም ማዘዣ",
+                "የዶክተር ማዘዣ"
+            ],
+            "record_terms": ["referral"]
+        },
+        {
+            "name": "contrast",
+            "question_terms": [
+                "contrast", "contrast material",
+                "contrast agent", "contrast cost",
+                "ኮንትራስት"
+            ],
+            "record_terms": ["contrast"]
+        },
+        {
+            "name": "report",
+            "question_terms": [
+                "report", "results", "result",
+                "how long for results", "report time",
+                "ውጤት", "የምርመራ ውጤት"
+            ],
+            "record_terms": ["report turnaround"]
+        },
+        {
+            "name": "preparation",
+            "question_terms": [
+                "preparation", "prepare",
+                "before scan", "before mri",
+                "before ct", "fasting",
+                "ዝግጅት", "ከምርመራ በፊት"
+            ],
+            "record_terms": ["preparation"]
+        },
+        {
+            "name": "insurance",
+            "question_terms": [
+                "insurance", "insured",
+                "health insurance", "company credit",
+                "ኢንሹራንስ", "መድን"
+            ],
+            "record_terms": ["insurance"]
+        },
+        {
+            "name": "contact",
+            "question_terms": [
+                "contact", "phone number",
+                "telephone", "call center",
+                "phone", "address",
+                "ስልክ", "ማነጋገሪያ",
+                "አድራሻ", "9000"
+            ],
+            "record_terms": ["contact information"]
+        }
+    ]
+
+    # -------------------------------------------------
+    # MATCH POLICY QUESTION
+    # -------------------------------------------------
+
+    for intent in policy_intents:
+
+        if not contains_term(q, intent["question_terms"]):
             continue
 
-        keywords = service_keywords.get(item.service_en, [])
+        matched_policy = next(
+            (
+                item for item in policies
+                if any(
+                    term in item.service_en.lower()
+                    for term in intent["record_terms"]
+                )
+            ),
+            None
+        )
 
-        if any(
-            re.search(r"\b" + re.escape(keyword) + r"\b", q)
-            if keyword.isascii() else keyword in q
-            for keyword in keywords
-        ):
+        if not matched_policy:
+            continue
 
-            if item.price_etb is not None:
+        note = matched_policy.policy_note or ""
+
+        if intent["name"] == "opening":
+
+            if is_amharic:
                 answer = (
-                    f"{item.service_en}\n"
-                    f"{item.service_am}\n"
-                    f"Listed price: {item.price_etb:,} ETB.\n"
-                    "Important: This price comes from the team's collection "
-                    "brief and has not been independently confirmed by the clinic. "
-                    "Please confirm with reception before relying on it."
+                    "የዲያግኖስቲክ ማዕከሉ አጠቃላይ "
+                    "የሥራ ሰዓት በይፋ አልተረጋገጠም። "
+                    "የድንገተኛ አገልግሎት 24 ሰዓት "
+                    "መስጠቱ ሁሉም የምርመራ አገልግሎቶች "
+                    "24 ሰዓት ይሰጣሉ ማለት አይደለም። "
+                    "እባክዎ ሰዓቱን ለማረጋገጥ 9000 ይደውሉ።"
                 )
             else:
                 answer = (
-                    f"{item.service_en}\n"
-                    f"{item.service_am}\n"
-                    "A confirmed price is not available in our current dataset. "
-                    "Please contact the clinic to confirm the price."
+                    "The diagnostic center's general opening hours "
+                    "have not been independently confirmed. The "
+                    "hospital's 24-hour emergency service does not "
+                    "mean all diagnostic services operate 24 hours. "
+                    "Please call 9000 to confirm."
                 )
 
-            return jsonify({
-                "answer": answer,
-                "handoff": True,
-                "source": item.source_url
-            })
+        elif intent["name"] == "appointment":
 
-    # -------------------------------------------------
-    # POLICY INFORMATION
-    # -------------------------------------------------
+            if is_amharic:
+                answer = (
+                    "ቀጠሮ ለማስያዝ የኦንላይን ቀጠሮ "
+                    "ጥያቄ ማቅረብ ይችላሉ። WhatsApp "
+                    "ከተከፈተ በኋላ የተሞላውን መልዕክት "
+                    "እርስዎ መላክ አለብዎት። የጥሪ "
+                    "ማዕከሉ በመቀጠል በመደወል ቀጠሮውን "
+                    "ያረጋግጣል። WhatsApp ከሌለዎት "
+                    "9000 ይደውሉ።"
+                )
+            else:
+                answer = (
+                    "You can submit an online appointment request. "
+                    "WhatsApp opens with the details filled in, "
+                    "but you must send the message yourself. "
+                    "The call center then calls back to confirm "
+                    "the appointment. If you do not use WhatsApp, "
+                    "call 9000."
+                )
 
-    policy_keywords = {
-        "opening hours": ["opening hours", "working hours", "open", "hours", "የስራ ሰዓት"],
-        "referral": ["referral", "doctor referral", "የዶክተር ማዘዣ"],
-        "contrast": ["contrast", "contrast material"],
-        "report": ["report", "results", "result", "ውጤት"],
-        "appointment": ["appointment", "booking", "book", "ቀጠሮ"],
-        "preparation": ["preparation", "prepare", "before scan", "ዝግጅት"],
-        "insurance": ["insurance", "ባለመድን", "ኢንሹራንስ"]
-    }
+        elif intent["name"] == "referral":
 
-    for item in items:
+            if is_amharic:
+                answer = (
+                    "ለMRI እና CT ምርመራዎች የሐኪም "
+                    "ማዘዣ ያስፈልጋል። ማዘዣው የሚመረመረውን "
+                    "የሰውነት ክፍል እና ኮንትራስት "
+                    "እንደሚያስፈልግ መግለጽ አለበት። "
+                    "ለተጨማሪ መረጃ 9000 ይደውሉ።"
+                )
+            else:
+                answer = (
+                    "A doctor's order is required for MRI and CT "
+                    "scans. It should specify the examination region "
+                    "and whether contrast is needed. Orders from "
+                    "Ethio Tebib Hospital or another hospital or "
+                    "clinic are accepted."
+                )
 
-        if item.category.lower() != "policy":
-            continue
+        elif intent["name"] == "contrast":
 
-        name = item.service_en.lower()
+            if is_amharic:
+                answer = (
+                    "ሐኪሙ ኮንትራስት እንዲጠቀም "
+                    "ካዘዘ፣ ኮንትራስቱ ከሆስፒታሉ "
+                    "ፋርማሲ ይገዛል። ዋጋውም "
+                    "ከምርመራው ዋጋ በተጨማሪ ይሆናል። "
+                    "ለትክክለኛ ዋጋ 9000 ይደውሉ።"
+                )
+            else:
+                answer = (
+                    "If the doctor orders a contrast study, "
+                    "the contrast agent is purchased from the "
+                    "hospital pharmacy and its cost is added "
+                    "to the scan price."
+                )
 
-        matched = any(
-            keyword in q
-            for group, keywords in policy_keywords.items()
-            if group in name
-            for keyword in keywords
+        elif intent["name"] == "report":
+
+            if is_amharic:
+                answer = (
+                    "በታተመው የክሊኒኩ መረጃ መሠረት "
+                    "የምርመራ ውጤቶች ብዙውን ጊዜ "
+                    "በ24 ሰዓት ውስጥ ይዘጋጃሉ። "
+                    "አስቸኳይ ምርመራዎች በዚያው ቀን "
+                    "ሊዘጋጁ ይችላሉ። ትክክለኛውን "
+                    "ጊዜ ከክሊኒኩ ያረጋግጡ።"
+                )
+            else:
+                answer = (
+                    "Published clinic information states that reports "
+                    "are usually ready within 24 hours. Urgent studies "
+                    "are reported on the same day. Please confirm the "
+                    "expected timing with the clinic."
+                )
+
+        elif intent["name"] == "preparation":
+
+            if is_amharic:
+                answer = (
+                    "ከMRI፣ CT ወይም ሌላ የምስል "
+                    "ምርመራ በፊት የሚያስፈልገው "
+                    "ዝግጅት እንደ ምርመራው ዓይነት "
+                    "ይለያያል። ከምርመራዎ በፊት "
+                    "ለተለየ መመሪያ 9000 ይደውሉ።"
+                )
+            else:
+                answer = (
+                    "Preparation requirements depend on the "
+                    "examination. Please contact the clinic "
+                    "or call 9000 for instructions specific "
+                    "to your scan."
+                )
+
+        elif intent["name"] == "insurance":
+
+            if is_amharic:
+                answer = (
+                    "በታተመው የክሊኒኩ መረጃ መሠረት "
+                    "አብዛኛዎቹ የጤና መድን እና "
+                    "የድርጅት ክሬዲት ስምምነቶች "
+                    "ለMRI እና CT ሊሸፍኑ ይችላሉ። "
+                    "የመድን ካርድዎን ወይም የድርጅት "
+                    "ደብዳቤዎን ይዘው ይሂዱ። "
+                    "ከምርመራው በፊት ከመቀበያው "
+                    "ሽፋኑን ያረጋግጡ።"
+                )
+            else:
+                answer = (
+                    "Published clinic information states that most "
+                    "insurers and company credit agreements cover "
+                    "MRI and CT when ordered by a doctor. Bring "
+                    "your insurance card or company credit letter. "
+                    "The front desk must confirm coverage before "
+                    "the scan."
+                )
+
+        else:
+
+            if is_amharic:
+                answer = (
+                    "ለተጨማሪ መረጃ የክሊኒኩን "
+                    "ሰራተኞች ያነጋግሩ። 9000 ይደውሉ።"
+                )
+            else:
+                answer = note or (
+                    "Please contact clinic reception at 9000."
+                )
+
+        return respond(
+            answer,
+            source=matched_policy.source_url,
+            handoff=(
+                intent["name"] == "opening"
+                or intent["name"] == "preparation"
+                or intent["name"] == "insurance"
+            )
         )
 
-        if matched:
-            return jsonify({
-                "answer": (
-                    f"{item.service_en}\n"
-                    f"{item.service_am}\n"
-                    "This information has not yet been independently "
-                    "confirmed by the clinic. Please contact reception "
-                    "for confirmation.\n\n"
-                    f"Dataset note: {item.policy_note or 'No confirmed details available.'}"
-                ),
-                "handoff": True,
-                "source": item.source_url
-            })
 
     # -------------------------------------------------
-    # UNKNOWN QUESTIONS
+    # SERVICE MATCHING - IMPROVED ALIAS RECOGNITION
     # -------------------------------------------------
 
-    return jsonify({
-        "answer": (
-            "I couldn't find a verified answer in the clinic information "
-            "currently available. Please contact the clinic reception "
-            "for assistance.\n\n"
-            "በአሁኑ የክሊኒኩ መረጃ ውስጥ የተረጋገጠ መልስ "
-            "ማግኘት አልቻልኩም። እባክዎ ለእርዳታ የክሊኒኩን "
-            "መቀበያ ያነጋግሩ።"
-        ),
-        "handoff": True
-    })
+    for item in services:
+
+        service_name = (item.service_en or "").lower()
+        service_am = (item.service_am or "").lower()
+
+        aliases = []
+
+        for key, values in service_aliases.items():
+
+            all_names = [key.lower()] + [
+                value.lower() for value in values
+            ]
+
+            if any(
+                term in service_name or term in service_am
+                for term in all_names
+            ):
+                aliases.extend(all_names)
+
+        aliases.extend([service_name, service_am])
+
+        aliases = [
+            alias for alias in aliases
+            if alias and len(alias.strip()) >= 2
+        ]
+
+        if not contains_term(q, aliases):
+            continue
+
+        is_mri = any(
+            term in service_name or any(term in alias for alias in aliases)
+            for term in ["mri", "magnetic resonance", "ኤምአርአይ"]
+        )
+
+        is_ct = any(
+            term in service_name or any(term in alias for alias in aliases)
+            for term in ["ct scan", "computed tomography", "ሲቲ"]
+        )
+
+        if item.price_etb is not None:
+
+            price = f"{item.price_etb:,.0f}"
+
+            if is_mri or is_ct:
+
+                if is_amharic:
+                    answer = (
+                        f"{item.service_am}\n\n"
+                        f"የመነሻ ዋጋ፦ {price} ብር።\n"
+                        "የመጨረሻው ዋጋ እንደሚመረመረው "
+                        "የሰውነት ክፍልና የምርመራው "
+                        "ዓይነት ይለያያል። "
+                        "ኮንትራስት ካስፈለገ ተጨማሪ "
+                        "ክፍያ ሊኖር ይችላል። "
+                        "ትክክለኛውን ዋጋ ከመቀበያው "
+                        "ያረጋግጡ።"
+                    )
+                else:
+                    answer = (
+                        f"{item.service_en}\n\n"
+                        f"Starting price: {price} ETB.\n"
+                        "The final price depends on the body region "
+                        "and examination ordered. Contrast, when "
+                        "required, may cost extra. Please confirm "
+                        "the exact price with reception."
+                    )
+
+            else:
+
+                if is_amharic:
+                    answer = (
+                        f"{item.service_am}\n\n"
+                        f"በመረጃ ዝርዝራችን ውስጥ "
+                        f"የተጠቀሰው ዋጋ {price} ብር ነው። "
+                        "ከክሊኒኩ ያረጋግጡ።"
+                    )
+                else:
+                    answer = (
+                        f"{item.service_en}\n\n"
+                        f"Listed price: {price} ETB. "
+                        "Please confirm the current price "
+                        "with clinic reception."
+                    )
+
+            return respond(
+                answer,
+                source=item.source_url,
+                handoff=False
+            )
+
+        else:
+
+            if is_amharic:
+                answer = (
+                    f"{item.service_am}\n\n"
+                    "የዚህን አገልግሎት ዋጋ በአሁኑ "
+                    "የተረጋገጠ መረጃ ውስጥ "
+                    "ማግኘት አልቻልኩም። "
+                    "እባክዎ ከመቀበያው ያረጋግጡ።"
+                )
+            else:
+                answer = (
+                    f"{item.service_en}\n\n"
+                    "I couldn't verify the current price "
+                    "for this service. Please confirm "
+                    "with clinic reception."
+                )
+
+            return respond(
+                answer,
+                source=item.source_url,
+                handoff=True
+            )
+
+    # -------------------------------------------------
+    # UNKNOWN QUESTION - SAFE HANDOVER
+    # -------------------------------------------------
+
+    if is_amharic:
+        answer = (
+            "በአሁኑ የክሊኒኩ ይፋዊ መረጃ ውስጥ "
+            "ለጥያቄዎ የተረጋገጠ መልስ ማግኘት "
+            "አልቻልኩም። እባክዎ የክሊኒኩን "
+            "ሰራተኞች ያነጋግሩ። 9000 ይደውሉ።"
+        )
+    else:
+        answer = (
+            "I couldn't find a verified answer in the "
+            "clinic information currently available. "
+            "Please contact clinic staff by calling 9000."
+        )
+
+    return respond(answer, handoff=True)
+
+
 # =========================================================
 # ELORA MEDAI - PUBLIC HOMEPAGE
+# KEEP YOUR EXISTING ROUTE BELOW
 # =========================================================
 
 @app.route("/")
 def public_home():
     return render_template("public-assistant.html")
-# =========================================================
-# CHAT SERIALIZER
-# =========================================================
-
-def chat_message_to_dict(message):
-
-    return {
-        "id": message.id,
-        "conversation_id": message.conversation_id,
-        "sender_type": message.sender_type,
-        "sender_id": message.sender_id,
-        "message": message.message,
-        "is_read": bool(message.is_read),
-        "created_at": (
-            message.created_at.isoformat()
-            if message.created_at
-            else None
-        )
-    }
-
-
-def chat_conversation_to_dict(conversation):
-
-    return {
-        "id": conversation.id,
-        "doctor_id": conversation.doctor_id,
-        "patient_id": conversation.patient_id,
-        "created_at": (
-            conversation.created_at.isoformat()
-            if conversation.created_at
-            else None
-        ),
-        "updated_at": (
-            conversation.updated_at.isoformat()
-            if conversation.updated_at
-            else None
-        )
-    }
-
-
-# =========================================================
-# START / GET CONVERSATION
-# =========================================================
-
-@app.route(
-    "/api/chat/start/<int:patient_id>",
-    methods=["POST"]
-)
-def start_chat(patient_id):
-
-    if not doctor_logged_in():
-
-        return jsonify({
-            "success": False,
-            "error": "Authentication required."
-        }), 401
-
-    doctor_id = session["doctor_id"]
-
-    # -----------------------------------------------------
-    # VERIFY PATIENT
-    # -----------------------------------------------------
-
-    patient = Patient.query.filter_by(
-        id=patient_id
-    ).first()
-
-    if not patient:
-
-        return jsonify({
-            "success": False,
-            "error": "Patient not found."
-        }), 404
-
-    # -----------------------------------------------------
-    # CHECK EXISTING CONVERSATION
-    # -----------------------------------------------------
-
-    conversation = ChatConversation.query.filter_by(
-        doctor_id=doctor_id,
-        patient_id=patient.id
-    ).first()
-
-    # -----------------------------------------------------
-    # CREATE IF NEEDED
-    # -----------------------------------------------------
-
-    if not conversation:
-
-        conversation = ChatConversation(
-            doctor_id=doctor_id,
-            patient_id=patient.id
-        )
-
-        try:
-
-            db.session.add(
-                conversation
-            )
-
-            db.session.commit()
-
-        except Exception as error:
-
-            db.session.rollback()
-
-            print(
-                "START CHAT ERROR:",
-                error
-            )
-
-            return jsonify({
-                "success": False,
-                "error": "Unable to start conversation."
-            }), 500
-
-    return jsonify({
-
-        "success": True,
-
-        "conversation":
-            chat_conversation_to_dict(
-                conversation
-            ),
-
-        "patient": {
-
-            "id": patient.id,
-
-            "patient_id":
-                patient.patient_id,
-
-            "name":
-                patient.full_name
-
-        }
-
-    })
-
 
 # =========================================================
 # GET CHAT MESSAGES
@@ -8172,6 +8501,17 @@ def internal_server_error(error):
         "500.html"
     ), 500
 
+
+
+
+# =========================================================
+# CHECKPOINT DASHBOARD — PUBLIC DEMONSTRATION PAGE
+# Separate from the authenticated doctor dashboard at /dashboard
+# =========================================================
+
+@app.route("/checkpoint-dashboard")
+def checkpoint_dashboard():
+    return render_template("checkpoint-dashboard.html")
 
 # =========================================================
 # RUN APPLICATION

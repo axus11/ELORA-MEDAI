@@ -1,3 +1,4 @@
+
 [
   {
     "clinic_name": "Tebib Diagnostic Center",
@@ -5,7 +6,7 @@
     "service_en": "1.5 Tesla MRI",
     "service_am": "1.5 ቴስላ ኤምአርአይ",
     "price_etb": 6000,
-    "policy_note": "Price supplied in the team's collection brief; confirm with the clinic before quoting.",
+    "policy_note": "Starting price: ETB 6,000. The exact price depends on the body region and examination ordered. Different studies and combined regions have different prices. Contrast, when ordered by the doctor, is an additional cost. The final price is confirmed at reception before the scan.",
     "source_url": "https://ethiotebibhospital.com/tebib-diagnostic-center/",
     "verified_date": "2026-12-24"
   },
@@ -15,8 +16,8 @@
     "service_en": "CT Scan",
     "service_am": "ሲቲ ስካን",
     "price_etb": 4500,
-    "policy_note": "Price supplied in the team's collection brief; confirm with the clinic before quoting.",
-    "source_url": "https://ethiotebibhospital.com/departments/radiology-department/",
+    "policy_note": "Starting price: ETB 4,500. The exact price depends on the body region and examination ordered. Different studies have different prices. Contrast, when ordered by the doctor, is an additional cost. The final price is confirmed at reception before the scan.",
+    "source_url": "https://ethiotebibhospital.com/tebib-diagnostic-center/",
     "verified_date": "2026-12-24"
   },
   {
@@ -25,107 +26,147 @@
     "service_en": "Digital X-ray",
     "service_am": "ዲጂታል ኤክስሬይ",
     "price_etb": null,
-    "policy_note": "Ask the clinic / confirm at reception.",
+    "policy_note": "Available. The price is determined per examination. Call 9000 with the doctor's order for an exact price.",
     "source_url": "https://ethiotebibhospital.com/tebib-diagnostic-center/",
     "verified_date": "2026-12-24"
   },
   {
     "clinic_name": "Tebib Diagnostic Center",
     "category": "service",
-    "service_en": "Ultrasound",
-    "service_am": "አልትራሳውንድ",
+    "service_en": "4D Ultrasound",
+    "service_am": "4ዲ አልትራሳውንድ",
     "price_etb": null,
-    "policy_note": "Ask the clinic / confirm at reception.",
+    "policy_note": "Listed among the diagnostic services. The price is determined per examination. Call 9000 for an exact price.",
     "source_url": "https://ethiotebibhospital.com/tebib-diagnostic-center/",
     "verified_date": "2026-12-24"
   },
   {
     "clinic_name": "Tebib Diagnostic Center",
     "category": "service",
-    "service_en": "Doppler ultrasound",
+    "service_en": "Doppler Ultrasound",
     "service_am": "ዶፕለር አልትራሳውንድ",
     "price_etb": null,
-    "policy_note": "Ask the clinic / confirm at reception.",
-    "source_url": "https://ethiotebibhospital.com/departments/radiology-department/",
+    "policy_note": "Listed among the diagnostic services. The price is determined per examination. Call 9000 for an exact price.",
+    "source_url": "https://ethiotebibhospital.com/tebib-diagnostic-center/",
     "verified_date": "2026-12-24"
   },
   {
     "clinic_name": "Tebib Diagnostic Center",
     "category": "service",
-    "service_en": "Bone density scan (DEXA)",
+    "service_en": "DEXA Bone Density Scan",
     "service_am": "የአጥንት ጥንካሬ ምርመራ (DEXA)",
     "price_etb": null,
-    "policy_note": "Ask the clinic / confirm at reception.",
-    "source_url": "https://ethiotebibhospital.com/departments/radiology-department/",
+    "policy_note": "Listed among the diagnostic services. The price is determined per examination. Call 9000 for an exact price.",
+    "source_url": "https://ethiotebibhospital.com/tebib-diagnostic-center/",
     "verified_date": "2026-12-24"
   },
   {
     "clinic_name": "Tebib Diagnostic Center",
-    "category": "policy",
-    "service_en": "Service opening hours",
-    "service_am": "የአገልግሎት መስጫ ሰዓት",
+    "category": "service",
+    "service_en": "FibroScan",
+    "service_am": "ፋይብሮስካን",
     "price_etb": null,
-    "policy_note": "Opening hours have not yet been confirmed. Ask the clinic / confirm at reception.",
-    "source_url": "https://ethiotebibhospital.com/contact-us/",
-    "verified_date": "2026-12-24"
-  },
-  {
-    "clinic_name": "Tebib Diagnostic Center",
-    "category": "policy",
-    "service_en": "Doctor's referral requirement",
-    "service_am": "የሐኪም ሪፈራል መስፈርት",
-    "price_etb": null,
-    "policy_note": "Referral requirements have not yet been confirmed. Ask the clinic / confirm at reception.",
+    "policy_note": "Listed among the diagnostic studies. The price is determined per examination. Call 9000 for an exact price.",
     "source_url": "https://ethiotebibhospital.com/tebib-diagnostic-center/",
     "verified_date": "2026-12-24"
   },
   {
     "clinic_name": "Tebib Diagnostic Center",
     "category": "policy",
-    "service_en": "Contrast material availability and payment",
-    "service_am": "የኮንትራስት መድኃኒት አቅርቦትና ክፍያ",
+    "service_en": "MRI and CT referral requirement",
+    "service_am": "ለMRI እና CT የሐኪም ሪፈራል መስፈርት",
     "price_etb": null,
-    "policy_note": "Availability and payment arrangements have not yet been confirmed. Ask the clinic / confirm at reception.",
-    "source_url": "https://ethiotebibhospital.com/departments/radiology-department/",
+    "policy_note": "A doctor's order is required for MRI and CT scans. The order should specify the examination region and whether contrast is needed. Orders from Ethio Tebib Hospital or another hospital or clinic are accepted.",
+    "source_url": "https://ethiotebibhospital.com/tebib-diagnostic-center/",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "clinic_name": "Tebib Diagnostic Center",
+    "category": "policy",
+    "service_en": "Scan preparation instructions",
+    "service_am": "ከምርመራ በፊት የዝግጅት መመሪያዎች",
+    "price_etb": null,
+    "policy_note": "Preparation requirements may depend on the examination ordered. Contact the clinic or call 9000 for instructions specific to your scan.",
+    "source_url": "https://ethiotebibhospital.com/tebib-diagnostic-center/",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "clinic_name": "Tebib Diagnostic Center",
+    "category": "policy",
+    "service_en": "Contrast material and payment",
+    "service_am": "የኮንትራስት መድኃኒት እና ክፍያ",
+    "price_etb": null,
+    "policy_note": "If the doctor orders a contrast study, the contrast agent is purchased from the hospital pharmacy and its cost is added to the scan price.",
+    "source_url": "https://ethiotebibhospital.com/tebib-diagnostic-center/",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "clinic_name": "Tebib Diagnostic Center",
+    "category": "policy",
+    "service_en": "Scan duration",
+    "service_am": "የምርመራ ቆይታ ጊዜ",
+    "price_etb": null,
+    "policy_note": "The published information states that a CT scan takes approximately 10 to 15 minutes and an MRI takes approximately 20 to 45 minutes, depending on the examination region.",
+    "source_url": "https://ethiotebibhospital.com/tebib-diagnostic-center/",
     "verified_date": "2026-12-24"
   },
   {
     "clinic_name": "Tebib Diagnostic Center",
     "category": "policy",
     "service_en": "Report turnaround time",
-    "service_am": "የውጤት መዘጋጃ ጊዜ",
+    "service_am": "የምርመራ ውጤት የሚዘጋጅበት ጊዜ",
     "price_etb": null,
-    "policy_note": "Report turnaround time has not yet been confirmed. Ask the clinic / confirm at reception.",
+    "policy_note": "The published information states that reports are usually ready within 24 hours. Urgent studies are reported on the same day. Actual timing should be confirmed with the clinic.",
     "source_url": "https://ethiotebibhospital.com/tebib-diagnostic-center/",
     "verified_date": "2026-12-24"
   },
   {
     "clinic_name": "Tebib Diagnostic Center",
     "category": "policy",
-    "service_en": "Appointment and booking requirements",
-    "service_am": "የቀጠሮና የቦታ ማስያዝ መስፈርቶች",
+    "service_en": "MRI and CT appointment booking",
+    "service_am": "የMRI እና CT ቀጠሮ አያያዝ",
     "price_etb": null,
-    "policy_note": "Booking requirements have not yet been confirmed. Ask the clinic / confirm at reception.",
+    "policy_note": "For MRI booking, call 9000 to arrange a slot. Same-day MRI slots are often available according to the published information. CT is available 24 hours for emergencies. Contact the clinic to confirm availability.",
+    "source_url": "https://ethiotebibhospital.com/tebib-diagnostic-center/",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "clinic_name": "Tebib Diagnostic Center",
+    "category": "policy",
+    "service_en": "General appointment booking process",
+    "service_am": "አጠቃላይ የቀጠሮ አያያዝ ሂደት",
+    "price_etb": null,
+    "policy_note": "Patients can submit an online appointment request. After submitting, WhatsApp opens with the details filled in. The patient must send the WhatsApp message. The call center then calls back to confirm the appointment. Patients without WhatsApp can call 9000.",
+    "source_url": "https://ethiotebibhospital.com/book-an-appointment/",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "clinic_name": "Tebib Diagnostic Center",
+    "category": "policy",
+    "service_en": "Insurance and company credit coverage",
+    "service_am": "የጤና መድን እና የድርጅት ክሬዲት አገልግሎት",
+    "price_etb": null,
+    "policy_note": "The published diagnostic information states that most insurers and company credit agreements cover MRI and CT when ordered by a doctor. Patients should bring their insurance card or company credit letter. The front desk must confirm coverage before the scan.",
+    "source_url": "https://ethiotebibhospital.com/tebib-diagnostic-center/",
+    "verified_date": "2026-12-24"
+  },
+  {
+    "clinic_name": "Tebib Diagnostic Center",
+    "category": "policy",
+    "service_en": "Diagnostic center opening hours",
+    "service_am": "የዲያግኖስቲክ ማዕከሉ የሥራ ሰዓት",
+    "price_etb": null,
+    "policy_note": "The diagnostic center's general opening hours have not been independently confirmed. Do not assume that the hospital emergency department's 24-hour service means all diagnostic services are available 24 hours. Call 9000 to confirm.",
     "source_url": "https://ethiotebibhospital.com/contact-us/",
     "verified_date": "2026-12-24"
   },
   {
     "clinic_name": "Tebib Diagnostic Center",
     "category": "policy",
-    "service_en": "Preparation instructions before imaging",
-    "service_am": "ከምርመራ በፊት የዝግጅት መመሪያዎች",
+    "service_en": "Clinic contact information",
+    "service_am": "የክሊኒኩ ማነጋገሪያ መረጃ",
     "price_etb": null,
-    "policy_note": "Preparation instructions depend on the examination and have not yet been confirmed. Ask the clinic / confirm at reception.",
-    "source_url": "https://ethiotebibhospital.com/departments/radiology-department/",
-    "verified_date": "2026-12-24"
-  },
-  {
-    "clinic_name": "Tebib Diagnostic Center",
-    "category": "policy",
-    "service_en": "Insurance acceptance",
-    "service_am": "የጤና መድን ተቀባይነት",
-    "price_etb": null,
-    "policy_note": "Insurance acceptance has not yet been confirmed. Ask the clinic / confirm at reception.",
+    "policy_note": "For diagnostic prices, bookings and service questions, call the hospital short code 9000. Published contact numbers: +251 935 402 078 and +251 930 099 067. Email: info@ethiotebibhospital.com.",
     "source_url": "https://ethiotebibhospital.com/contact-us/",
     "verified_date": "2026-12-24"
   }
