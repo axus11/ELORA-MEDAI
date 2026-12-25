@@ -1,5 +1,5 @@
 (() => {
-  const navButtons = [...document.querySelectorAll('.nav-link')];
+const navButtons = [...document.querySelectorAll('.nav-link[data-page]')];
   const pages = [...document.querySelectorAll('.page-section')];
   const title = document.getElementById('pageTitle');
   const titles = {

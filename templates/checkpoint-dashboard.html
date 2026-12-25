@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -7,7 +7,9 @@
   <title>ELORA MEDAI | Clinical Intelligence Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/elora-2080-dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/checkpoint-dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/elora-2080-dashboard.css') }}">
 </head>
@@ -26,6 +28,10 @@
         <button class="nav-link" data-page="evidence"><span class="nav-icon">⌕</span><span data-en="4. Sources" data-am="4. ምንጮች">4. Sources</span></button>
         <button class="nav-link" data-page="laboratory"><span class="nav-icon">⌬</span><span data-en="5. Laboratory &amp; Imaging Prices" data-am="5. የላቦራቶሪ እና ምስል ዋጋ">5. Laboratory &amp; Imaging Prices</span></button>
         <button class="nav-link" data-page="settings"><span class="nav-icon">⚙</span><span data-en="6. Settings" data-am="6. ቅንብሮች">6. Settings</span></button>
+<a class="nav-link" href="/" aria-label="Open AI Assistant">
+    <span class="nav-icon">✦</span>
+    <span data-en="7. AI Assistant" data-am="7. የAI ረዳት">7. AI Assistant</span>
+</a>
       </nav>
       <div class="sidebar-footer">
         <div class="mini-orbit"><span></span><span></span><span></span></div>
